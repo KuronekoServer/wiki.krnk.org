@@ -65,6 +65,57 @@ npm run check:links # 5言語のWiki内部リンクを検証
 
 ---
 
+## AI向けの静的ファイルとローカルMCP
+
+`npm run build` で公開記事を言語別に書き出します。下書き、検索対象外の記事、未翻訳のフォールバックは含めません。
+日本語はルート、他の言語は `/en/`、`/ko/`、`/zh-hans/`、`/zh-hant/` 以下に生成します。
+
+| ファイル | 内容 |
+| --- | --- |
+| `llms.txt` | 記事の一覧と各Markdownへのリンク |
+| `llms-full.txt` | その言語の全記事 |
+| `docs.json` | ローカルMCP用のタイトル・URLパス・本文 |
+| 各記事のURL末尾に `index.md` を付けたもの | 記事単体のMarkdown |
+
+### 公開後の接続方法
+
+Node.js 22.12 以上と npm があるPCで、stdio対応のMCPクライアントに次の設定を追加します。
+初回起動時に `npx` がWikiからパッケージを、npmレジストリから依存関係を取得します。
+
+```json
+{
+  "mcpServers": {
+    "krnk-wiki": {
+      "command": "npx",
+      "args": ["--yes", "https://wiki.krnk.org/krnk-wiki-mcp-1.0.0.tgz"]
+    }
+  }
+}
+```
+
+WikiはBunny CDNで静的ファイルだけを配信します。リモートMCP用の `/mcp` はありません。
+MCPはPC上で言語ごとに `docs.json` を読み込み、5分間メモリに保持します。検索語はWikiに送信しません。
+
+- `search_docs` は空白で区切ったすべての語を含む記事を検索します。
+- `list_documents` は記事を一覧表示します。`prefix` でURLパスを絞り込めます。
+- `get_document` は検索結果や一覧の `url` を指定して本文を取得します。
+
+検索と一覧の `language` は `ja`（既定）、`en`、`ko`、`zh-hans`、`zh-hant` を指定できます。
+
+### 公開前の動作確認
+
+```bash
+npm run build
+npm ci --prefix mcp
+node --test mcp/test.mjs
+```
+
+手元の `dist/` を参照する場合は、MCPクライアントの `command` を `node`、`args` を
+`["/absolute/path/to/wiki.krnk.org/mcp/index.mjs", "--local"]` に変更します。
+記事だけの変更は次のデプロイで反映されます。MCP本体の変更時は `mcp/package.json` のバージョンと配布URLを併せて更新してください。
+
+---
+
 ## デプロイ
 
 `master` への push で GitHub Actions が自動ビルド & デプロイします。

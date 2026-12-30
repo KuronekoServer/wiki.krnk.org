@@ -6,14 +6,15 @@
  *   BUNNY_STORAGE_ZONE      (必須) Storage Zone 名
  *   BUNNY_STORAGE_PASSWORD  (必須) Storage Zone のパスワード (Read/Write)
  *   BUNNY_STORAGE_HOST      (任意) 例: storage.bunnycdn.com(既定), sg.storage.bunnycdn.com など
- *   BUNNY_PULLZONE_ID       (任意) 指定するとデプロイ後にキャッシュをパージ
- *   BUNNY_API_KEY           (任意) アカウント API キー (パージ用)
+ *   BUNNY_PULLZONE_ID       (任意) 日本語URLの転送設定とキャッシュパージの対象
+ *   BUNNY_API_KEY           (任意) Pull Zone の読み取り・更新とパージ用
  *
  * 使い方: node scripts/deploy-bunny.mjs [--dry-run]
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureJaRedirect } from './ja-redirect.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -152,6 +153,7 @@ async function main() {
     return;
   }
 
+  if (PULLZONE && API_KEY) await ensureJaRedirect(PULLZONE, API_KEY);
   console.log('🔎 リモート一覧を取得中...');
   const remote = await listRemote();
   const localSet = new Set(local.map((f) => f.rel));

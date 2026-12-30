@@ -25,7 +25,7 @@ GitHub (master push)
 1. **CDN** → **Add Pull Zone**
 2. **Origin Type** に **Storage Zone** を選び、1-1 のゾーンを指定。
 3. 作成後の `xxxx.b-cdn.net` が CDN の配信ホスト。Pull Zone の **ID** を控える
-   → `BUNNY_PULLZONE_ID`（デプロイ後のキャッシュパージに使用）。
+   → `BUNNY_PULLZONE_ID`（日本語URLの転送設定とキャッシュパージに使用）。
 
 ### 1-3. ディレクトリ index / 404 の挙動
 - Storage 連携の Pull Zone は `/foo/` のような **末尾スラッシュのパスに対して
@@ -56,8 +56,8 @@ GitHub (master push)
 | `BUNNY_STORAGE_ZONE` | ✅ | Storage Zone 名（例: `krnk-wiki`） |
 | `BUNNY_STORAGE_PASSWORD` | ✅ | Storage Zone の Read/Write パスワード |
 | `BUNNY_STORAGE_HOST` | 任意 | ストレージ地域のホスト名（下表参照、既定 `storage.bunnycdn.com`） |
-| `BUNNY_PULLZONE_ID` | 任意 | キャッシュパージ対象の Pull Zone ID |
-| `BUNNY_API_KEY` | 任意 | アカウント API キー（パージ用、ダッシュボードの Account → API Key） |
+| `BUNNY_PULLZONE_ID` | 任意 | wiki.krnk.org を配信する Pull Zone ID |
+| `BUNNY_API_KEY` | 任意 | 対象の Pull Zone の読み取り・更新・キャッシュパージ用 API キー |
 
 ### Storage 地域別ホスト名（`BUNNY_STORAGE_HOST`）
 | 地域 | ホスト名 |
@@ -76,6 +76,13 @@ GitHub (master push)
 ---
 
 ## 3. デプロイの流れ
+
+両方の Pull Zone 設定があると、`scripts/ja-redirect.mjs` が Bunny CDN の
+Edge Rule を確認し、`/ja` と `/ja/*` を先頭の `/ja` を取り除いた URL に
+301 転送します。例として `/ja/llms-full.txt` は `/llms-full.txt` に転送されます。
+日本語のファイルは従来どおりルートにだけ生成します。
+転送先のパスには [Bunny の動的変数](https://bunny.net/docs/cdn/edge-rules/dynamic-variables)
+`%{Path.1-}` を使います。`--dry-run` では CDN の設定も変更しません。
 
 ### 自動（推奨）
 `master` に push すると [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)

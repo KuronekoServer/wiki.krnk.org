@@ -30,6 +30,7 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
         Header: "./src/components/Header.astro",
         Sidebar: "./src/components/Sidebar.astro",
+        Hero: "./src/components/Hero.astro",
         Footer: "./src/components/Footer.astro",
       },
       defaultLocale: "root",
@@ -80,7 +81,7 @@ export default defineConfig({
             "zh-CN": "服务",
             "zh-TW": "服務",
           },
-          collapsed: true,
+          collapsed: false,
           items: [
             {
               slug: "services",

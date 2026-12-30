@@ -34,6 +34,45 @@
     const animateInitialPage = isInitialPage;
     isInitialPage = false;
 
+    const hero = page.querySelector<HTMLElement>('.wiki-hero');
+    const video = hero?.querySelector('video');
+    if (hero && video) {
+      const showVideo = () => video.toggleAttribute('data-playing', true);
+      const showStill = () => video.removeAttribute('data-playing');
+      video.addEventListener('playing', showVideo);
+      video.addEventListener('ended', showStill);
+      video.addEventListener('error', showStill);
+      // The final video frame matches the higher-resolution still underneath.
+      const play = () => {
+        if (!video.ended && !reducedMotion.matches) void video.play().catch(showStill);
+      };
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) play();
+          else video.pause();
+        });
+        observer.observe(hero);
+        cleanups.push(() => observer.disconnect());
+      } else {
+        play();
+      }
+      cleanups.push(() => {
+        video.pause();
+        showStill();
+        video.removeEventListener('playing', showVideo);
+        video.removeEventListener('ended', showStill);
+        video.removeEventListener('error', showStill);
+      });
+
+      hero.querySelectorAll<HTMLElement>('h1, .home-search').forEach((element, index) => {
+        playAnimation(element, {
+          opacity: [0, 1],
+          filter: ['blur(4px)', 'blur(0px)'],
+          transform: ['translateY(12px)', 'translateY(0)'],
+        }, { duration: 0.4, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] });
+      });
+    }
+
     const content = page.querySelector<HTMLElement>('.sl-markdown-content');
     if (content) {
       const intro = Array.from(content.children)
@@ -65,7 +104,7 @@
 
       const introElements = new Set(intro);
       const revealTargets = content.querySelectorAll<HTMLElement>(
-        ':scope > h2, :scope > h3, :scope > .starlight-aside, :scope > .card-grid, :scope > table, :scope > pre, :scope > figure, :scope > img',
+        ':scope > .sl-heading-wrapper, :scope > .starlight-aside, :scope > .card-grid, :scope > table, :scope > pre, :scope > figure, :scope > img',
       );
 
       if ('IntersectionObserver' in window) {
@@ -114,60 +153,13 @@
       }
     }
 
-    if (animateInitialPage) {
-      const sidebarParts = document.querySelectorAll<HTMLElement>(
-        '.sidebar-utility, .sidebar-navigation, .sidebar-preferences',
+    const sidebar = document.querySelector<HTMLElement>('.sidebar-navigation');
+    if (animateInitialPage && sidebar) {
+      playAnimation(
+        sidebar,
+        { opacity: [0, 1], transform: ['translateX(-8px)', 'translateX(0px)'] },
+        { duration: 0.36, ease: [0.16, 1, 0.3, 1] },
       );
-      for (const [index, element] of sidebarParts.entries()) {
-        playAnimation(
-          element,
-          {
-            opacity: [0, 1],
-            transform: ['translateX(-8px)', 'translateX(0px)'],
-          },
-          {
-            duration: 0.36,
-            delay: index * 0.055,
-            ease: [0.22, 1, 0.36, 1],
-          },
-        );
-      }
-    }
-
-    const interactiveCards = document.querySelectorAll<HTMLElement>(
-      '.card, .pagination-links a',
-    );
-    for (const card of interactiveCards) {
-      const originalTransform = card.style.transform;
-      let hoverAnimation: ReturnType<typeof animate> | undefined;
-      const lift = () => {
-        hoverAnimation = animate(
-          card,
-          { transform: 'translateY(-3px)' },
-          { duration: 0.18, ease: 'easeOut' },
-        );
-      };
-      const reset = () => {
-        hoverAnimation = animate(
-          card,
-          { transform: 'translateY(0px)' },
-          { duration: 0.22, ease: 'easeOut' },
-        );
-      };
-
-      card.addEventListener('pointerenter', lift);
-      card.addEventListener('pointerleave', reset);
-      card.addEventListener('focusin', lift);
-      card.addEventListener('focusout', reset);
-
-      cleanups.push(() => {
-        hoverAnimation?.cancel();
-        card.style.transform = originalTransform;
-        card.removeEventListener('pointerenter', lift);
-        card.removeEventListener('pointerleave', reset);
-        card.removeEventListener('focusin', lift);
-        card.removeEventListener('focusout', reset);
-      });
     }
   };
 

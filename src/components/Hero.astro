@@ -1,0 +1,102 @@
+---
+import SearchBox from './SearchBox.astro';
+import ServiceDirectory from './ServiceDirectory.astro';
+
+const { title, hero } = Astro.locals.starlightRoute.entry.data;
+---
+
+<section class="wiki-hero">
+  <div class="backdrop" aria-hidden="true">
+    <video muted playsinline preload="none" tabindex="-1" disablepictureinpicture>
+      <source media="(max-width: 800px)" src="/wiki/reverse-768.mp4" type="video/mp4" />
+      <source src="/wiki/reverse-1280.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <h1 id="_top" data-page-title>{title}</h1>
+  <div class="home-search" data-pagefind-ignore>
+    <SearchBox />
+    <span aria-hidden="true">{hero?.tagline}</span>
+  </div>
+</section>
+
+<ServiceDirectory />
+
+<style>
+  .wiki-hero {
+    position: relative;
+    isolation: isolate;
+    margin-block-start: calc(-1 * var(--sl-nav-height));
+    padding: calc(var(--sl-nav-height) + clamp(4rem, 9vh, 7rem)) 0 clamp(6rem, 14vh, 10rem);
+    text-align: center;
+  }
+  .backdrop {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: #090909 url('/wiki/background-1920.webp') center 52% / cover;
+    mask-image: linear-gradient(to bottom, #000b, #0008 42%, #000a 66%, transparent);
+    pointer-events: none;
+  }
+  .backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 40% 45% at 50% 44%, #090909a8, transparent);
+  }
+  :global([data-theme="light"]) .backdrop {
+    filter: invert(1);
+    opacity: 0.65;
+  }
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 52%;
+    opacity: 0;
+    transition: opacity 320ms ease-out;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    video[data-playing] { opacity: 1; }
+  }
+  h1 {
+    color: var(--sl-color-white);
+    font-size: clamp(2.35rem, 5vw, 4.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.04em;
+    margin: 0 0 2rem;
+  }
+  .home-search {
+    width: min(calc(100% - 2 * var(--home-gutter)), 40rem);
+    margin-inline: auto;
+    position: relative;
+    text-align: start;
+  }
+  .home-search :global(button[data-open-modal]) {
+    height: 4rem;
+    width: 100%;
+    padding-inline: 1.5rem;
+    border-color: color-mix(in srgb, var(--sl-color-white) 23%, transparent);
+    background: color-mix(in srgb, var(--docs-surface) 80%, transparent);
+    font-size: 1.3rem;
+    justify-content: start;
+    transition: border-color 150ms;
+  }
+  .home-search :global(button[data-open-modal]:is(:hover, :focus-visible)) {
+    border-color: var(--sl-color-gray-3);
+  }
+  .home-search :global(button[data-open-modal] > span) { display: none; }
+  .home-search > span {
+    position: absolute;
+    inset-inline-start: 3.8rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--sl-color-gray-2);
+  }
+  @media (max-width: 49.99rem) {
+    .wiki-hero { padding-block: calc(var(--sl-nav-height) + 3.5rem) 5rem; }
+    h1 { font-size: clamp(1.9rem, 9vw, 3rem); margin-block-end: 1.6rem; }
+    .home-search :global(button[data-open-modal]) { height: 3.5rem; padding-inline: 1.1rem; }
+    .home-search > span { inset-inline-start: 3.1rem; font-size: 0.875rem; }
+  }
+</style>

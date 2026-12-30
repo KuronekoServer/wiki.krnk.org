@@ -69,6 +69,7 @@ npm run check:links # 5言語のWiki内部リンクを検証
 
 `npm run build` で公開記事を言語別に書き出します。下書き、検索対象外の記事、未翻訳のフォールバックは含めません。
 日本語はルート、他の言語は `/en/`、`/ko/`、`/zh-hans/`、`/zh-hant/` 以下に生成します。
+`scripts/build-docs.mjs` は、CDN が文字コード指定を省略しても判別できるよう、TXT と Markdown を UTF-8（BOM 付き）で出力します。`docs.json` は BOM なしの UTF-8 です。
 
 | ファイル | 内容 |
 | --- | --- |

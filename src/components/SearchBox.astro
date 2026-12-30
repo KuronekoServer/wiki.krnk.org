@@ -1,0 +1,8 @@
+---
+import Search from 'virtual:starlight/components/Search';
+---
+
+<!-- Pagefind initializes once. Move its live instance between the home page and article header. -->
+<div class="docs-search" transition:persist={`search-${Astro.locals.starlightRoute.lang}`}>
+  <Search />
+</div>

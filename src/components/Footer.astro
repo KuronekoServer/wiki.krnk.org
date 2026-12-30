@@ -32,6 +32,7 @@ const year = new Date().getFullYear();
 <Default><slot /></Default>
 
 <footer class="site-footer">
+  <img src="/wiki/footer-cat-sitting.svg" alt="" width="28" height="36" loading="lazy" />
   <nav class="site-footer__links" aria-label="KuronekoServer">
     {
       links.map((l) => (
@@ -48,11 +49,22 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    margin-top: 2rem;
+    position: relative;
+    margin-top: 4rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--sl-color-hairline);
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .site-footer img {
+    position: absolute;
+    bottom: 100%;
+    left: 1rem;
+    transform: scaleX(-1);
+    filter: brightness(0) invert(0.8);
+  }
+  :global([data-theme="light"]) .site-footer img {
+    filter: brightness(0.2);
   }
   .site-footer__links {
     display: flex;

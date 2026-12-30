@@ -10,6 +10,12 @@ const site = "https://wiki.krnk.org";
 const locales = ["ja", "en", "ko", "zh-hans", "zh-hant"];
 const groups = new Map(locales.map((locale) => [locale, []]));
 
+// The CDN can omit the charset. Mark standalone text files as UTF-8 without
+// adding a BOM to JSON or between articles in the combined document.
+function writeText(file, text) {
+  writeFileSync(file, "\uFEFF" + text, "utf8");
+}
+
 for (const file of readdirSync(source, { recursive: true }).sort()) {
   if (!file.endsWith(".md") || file.split(sep).some((part) => part.startsWith("_"))) continue;
   const slug = file.split(sep).join("/").slice(0, -3).replace(/(^|\/)index$/, "");
@@ -27,7 +33,7 @@ for (const file of readdirSync(source, { recursive: true }).sort()) {
     .replace(/\]\(\/(?!\/)/g, "](" + site + "/")
     .trim();
   const markdown = "# " + title + "\n\n" + site + path + "\n\n" + body + "\n";
-  writeFileSync(join(dist, path, "index.md"), markdown);
+  writeText(join(dist, path, "index.md"), markdown);
   const lang = slug.split("/")[0];
   (groups.get(lang) ?? groups.get("ja")).push({ title, description, path, markdown });
 }
@@ -51,8 +57,8 @@ for (const [locale, docs] of groups) {
     }),
     "",
   ];
-  writeFileSync(join(dir, "llms.txt"), index.join("\n"));
-  writeFileSync(join(dir, "llms-full.txt"), docs.map((doc) => doc.markdown).join("\n---\n\n"));
+  writeText(join(dir, "llms.txt"), index.join("\n"));
+  writeText(join(dir, "llms-full.txt"), docs.map((doc) => doc.markdown).join("\n---\n\n"));
   writeFileSync(join(dir, "docs.json"), JSON.stringify(docs));
   console.log(locale + ": " + docs.length + " public documents");
 }

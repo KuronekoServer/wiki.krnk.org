@@ -2,6 +2,15 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import mermaid from "astro-mermaid";
+import { tagLabel, uptimeCopy } from "./src/lib/uptime-copy.mjs";
+import { readUptimeSpec, uptimeGroups } from "./src/lib/uptime-openapi.mjs";
+
+const uptimeTags = uptimeGroups(readUptimeSpec());
+/** @param {keyof typeof uptimeCopy.ja} key */
+const uptimeLabel = (key) => ({
+  label: uptimeCopy.ja[key],
+  translations: { en: uptimeCopy.en[key], ko: uptimeCopy.ko[key], "zh-CN": uptimeCopy["zh-hans"][key], "zh-TW": uptimeCopy["zh-hant"][key] },
+});
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,7 +34,7 @@ export default defineConfig({
         alt: "KuronekoServer",
         replacesTitle: false,
       },
-      customCss: ["./src/styles/custom.css"],
+      customCss: ["./src/styles/custom.css", "./src/styles/uptime-reference.css"],
       components: {
         Head: "./src/components/Head.astro",
         Header: "./src/components/Header.astro",
@@ -92,6 +101,25 @@ export default defineConfig({
                 "zh-CN": "服务列表",
                 "zh-TW": "服務列表",
               },
+            },
+            {
+              label: "KuronekoServer Uptime",
+              collapsed: true,
+              items: [
+                { slug: "services/uptime", ...uptimeLabel("overview") },
+                {
+                  ...uptimeLabel("title"),
+                  collapsed: true,
+                  items: [
+                    { slug: "services/uptime/api", ...uptimeLabel("intro") },
+                    ...uptimeTags.map(({ tag, slug }) => ({
+                      slug: `services/uptime/api/${slug}`,
+                      label: tagLabel(tag, "ja"),
+                      translations: { en: tag, ko: tagLabel(tag, "ko"), "zh-CN": tagLabel(tag, "zh-hans"), "zh-TW": tagLabel(tag, "zh-hant") },
+                    })),
+                  ],
+                },
+              ],
             },
             {
               label: "APIサービス",

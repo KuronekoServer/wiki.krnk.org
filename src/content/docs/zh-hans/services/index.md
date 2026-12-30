@@ -8,3 +8,4 @@ lastUpdated: 2025-03-13T08:20:17.718Z
 - [API 服务](/zh-hans/services/api-service/)
 - [Discord BOT 服务](/zh-hans/services/discordbot/)
 - [直播服务](/zh-hans/services/streaming-service/)
+- [KuronekoServer Uptime](/zh-hans/services/uptime/)

@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readUptimeSpec, uptimePages } from "../src/lib/uptime-openapi.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = path.join(ROOT, "src", "content", "docs");
@@ -47,6 +48,11 @@ for (const rel of all) {
   const { locale, page } = classify(rel);
   pages[locale].set(page, rel);
 }
+for (const entry of uptimePages(readUptimeSpec())) {
+  const { locale, page } = classify(`${entry.id}.md`);
+  if (pages[locale].has(page)) throw new Error(`Duplicate page: ${entry.path}`);
+  pages[locale].set(page, null);
+}
 
 const HIRA_KATA = /[぀-ゟ゠-ヿ]/g;
 /** @param {string} rel */
@@ -74,6 +80,7 @@ for (const loc of LOCALES) {
 
   const withJa = [];
   for (const [p, rel] of pages[loc]) {
+    if (!rel) continue;
     const n = jpStats(rel);
     if (n > 0) withJa.push({ p, rel, n });
   }

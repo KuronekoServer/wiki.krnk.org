@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readUptimeSpec, uptimePages, uptimeSpecPath } from "../src/lib/uptime-openapi.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = path.join(ROOT, "src", "content", "docs");
@@ -43,12 +44,20 @@ for (const rel of all) {
   const { locale, page } = classify(rel);
   pageSet[locale].add(page);
 }
+const generated = uptimePages(readUptimeSpec());
+for (const entry of generated) {
+  const { locale, page } = classify(`${entry.id}.md`);
+  pageSet[locale].add(page);
+}
 
 /** ルート文字列が有効か (loc 内に存在 or ja にあってフォールバック)
  * @param {string} loc
  * @param {string} page
  */
 function routeValid(loc, page) {
+  if (loc === "ja" && `/${page}` === uptimeSpecPath) {
+    return fs.existsSync(path.join(ROOT, "src", "pages", `${page}.js`));
+  }
   const asset = path.resolve(PUBLIC, page);
   if (
     loc === "ja" &&
@@ -63,30 +72,22 @@ function routeValid(loc, page) {
 
 const broken = [];
 let total = 0;
+/** @param {string} from @param {string} href */
+function check(from, href) {
+  const pathname = href.split("#")[0];
+  if (!pathname) return;
+  total++;
+  const segments = pathname.split("/").filter(Boolean);
+  const loc = LOCALES.includes(segments[0]) ? segments.shift() : "ja";
+  if (!routeValid(loc ?? "ja", segments.join("/"))) broken.push({ from, href });
+}
+
 for (const rel of all) {
   const txt = fs.readFileSync(path.join(DOCS, rel), "utf8");
-  const re = /\[[^\]]*\]\((\/[^)\s]*)\)/g;
-  let m;
-  while ((m = re.exec(txt))) {
-    let href = m[1];
-    href = href.split("#")[0];
-    if (href === "") continue;
-    total++;
-    const segs = href
-      .replace(/^\/+|\/+$/g, "")
-      .split("/")
-      .filter(Boolean);
-    let loc = "ja";
-    let pageSegs = segs;
-    if (LOCALES.includes(segs[0])) {
-      loc = segs[0];
-      pageSegs = segs.slice(1);
-    }
-    const pagePath = pageSegs.join("/");
-    if (!routeValid(loc, pagePath)) {
-      broken.push({ from: rel, href: m[1] });
-    }
-  }
+  for (const [, href] of txt.matchAll(/\[[^\]]*\]\((\/[^)\s]*)\)/g)) check(rel, href);
+}
+for (const entry of generated) {
+  for (const href of entry.links) check(entry.path, href);
 }
 
 console.log(`内部リンク総数(絶対パス): ${total}`);

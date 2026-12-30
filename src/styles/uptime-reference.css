@@ -1,0 +1,144 @@
+.uptime-reference {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.uptime-reference :is(h2, h3)[id], #api-key {
+  scroll-margin-block-start: calc(var(--sl-nav-height) + 1rem);
+}
+
+.uptime-reference .uptime-operation {
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  border: 1px solid var(--docs-border);
+  border-radius: 0.75rem;
+  background: var(--docs-surface);
+}
+
+.uptime-reference .uptime-operation h2 {
+  border: 0;
+  padding: 0;
+}
+
+.uptime-reference .uptime-endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.uptime-reference .uptime-endpoint code {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.uptime-endpoint strong {
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-size: var(--sl-text-sm);
+}
+
+.uptime-reference .uptime-auth dt {
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.uptime-reference .uptime-auth dd {
+  margin: 0 0 0.5rem;
+}
+
+.uptime-reference .uptime-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.uptime-reference table:not(:where(.not-content *)) {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-radius: 0;
+  font-size: var(--sl-text-sm);
+  overflow: visible;
+}
+
+.uptime-reference .uptime-table-scroll table {
+  min-width: 34rem;
+}
+
+.uptime-reference :is(th, td):not(:where(.not-content *)) {
+  padding: 0.45rem;
+  vertical-align: top;
+  text-align: start;
+}
+
+.uptime-reference th:last-child {
+  width: 37%;
+}
+
+.uptime-reference .uptime-subfields td {
+  padding-block: 0;
+}
+
+.uptime-reference details > summary {
+  min-height: 44px;
+  padding-block: 0.65rem;
+  cursor: pointer;
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.uptime-response + .uptime-response {
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--docs-border);
+}
+
+.uptime-reference .uptime-example pre {
+  margin-block-start: 0.5rem;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.uptime-reference .uptime-example pre code {
+  border: 0;
+  padding: 0;
+  white-space: inherit;
+}
+
+.uptime-reference button {
+  min-height: 44px;
+  min-width: 44px;
+  margin-inline-end: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--docs-border-strong);
+  border-radius: 0.35rem;
+  background: var(--docs-surface-raised);
+  color: var(--sl-color-white);
+  cursor: pointer;
+  font: inherit;
+}
+
+.uptime-reference :is(a, button, summary, .uptime-table-scroll):focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  .uptime-reference a,
+  .sl-markdown-content:has(#api-key) p > a,
+  .sl-markdown-content a[href$="/services/uptime/"],
+  body:has(.uptime-reference) mobile-starlight-toc a,
+  body:has(.uptime-reference) #starlight__sidebar a,
+  body:has(.uptime-reference) #starlight__sidebar summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .uptime-reference :is(th, td):not(:where(.not-content *)) {
+    padding-inline: 0.25rem;
+  }
+}

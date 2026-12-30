@@ -3,6 +3,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { readUptimeSpec, uptimePages } from "../src/lib/uptime-openapi.mjs";
+import { renderReference } from "../src/lib/uptime-reference.mjs";
 
 const source = fileURLToPath(new URL("../src/content/docs/", import.meta.url));
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -14,6 +16,12 @@ const groups = new Map(locales.map((locale) => [locale, []]));
 // adding a BOM to JSON or between articles in the combined document.
 function writeText(file, text) {
   writeFileSync(file, "\uFEFF" + text, "utf8");
+}
+
+function exportDoc(locale, path, title, description, body) {
+  const markdown = "# " + title + "\n\n" + site + path + "\n\n" + body + "\n";
+  writeText(join(dist, path, "index.md"), markdown);
+  (groups.get(locale) ?? groups.get("ja")).push({ title, description, path, markdown });
 }
 
 for (const file of readdirSync(source, { recursive: true }).sort()) {
@@ -32,10 +40,14 @@ for (const file of readdirSync(source, { recursive: true }).sort()) {
     .replace(/^# .+$/m, (heading) => heading.trim() === "# " + title ? "" : heading)
     .replace(/\]\(\/(?!\/)/g, "](" + site + "/")
     .trim();
-  const markdown = "# " + title + "\n\n" + site + path + "\n\n" + body + "\n";
-  writeText(join(dist, path, "index.md"), markdown);
-  const lang = slug.split("/")[0];
-  (groups.get(lang) ?? groups.get("ja")).push({ title, description, path, markdown });
+  exportDoc(slug.split("/")[0], path, title, description, body);
+}
+
+const uptimeSpec = readUptimeSpec();
+for (const page of uptimePages(uptimeSpec)) {
+  if (!existsSync(join(dist, page.path, "index.html"))) throw new Error(`Missing generated page: ${page.path}`);
+  const { html } = renderReference(uptimeSpec, page, { site });
+  exportDoc(page.locale, page.path, page.title, page.description, html);
 }
 
 for (const [locale, docs] of groups) {

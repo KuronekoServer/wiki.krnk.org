@@ -11,6 +11,7 @@ const groups = [
   { icon: 'broadcast', path: 'streaming-service/nyan-streaming', guides: ['getting-started', 'dashboard', 'troubleshooting'] },
   { icon: 'code', path: 'api-service', guides: ['exchange-rate-api', 'image-convert-api', 'ip-list'] },
   { icon: 'twitch', path: 'twitch-translation', guides: ['languages'] },
+  { icon: 'uptime', path: 'uptime', guides: ['api'] },
 ] as const;
 
 async function article(path: string) {
@@ -33,13 +34,15 @@ const sections = await Promise.all(groups.map(async ({ icon, path, guides }) => 
     <section>
       <h2>
         <a href={href}>
-          {icon === 'broadcast' || icon === 'code' ? (
+          {icon === 'broadcast' || icon === 'code' || icon === 'uptime' ? (
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               {icon === 'broadcast' ? (
                 <>
                   <circle cx="12" cy="12" r="1.7" fill="currentColor" />
                   <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4-8.4a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" />
                 </>
+              ) : icon === 'uptime' ? (
+                <path d="M2 12h5l3-7 4 14 3-7h5" />
               ) : <path d="m6 7-5 5 5 5m12-10 5 5-5 5M14.5 4l-5 16" />}
             </svg>
           ) : <Icon name={icon} size="1.875rem" />}
@@ -59,7 +62,7 @@ const sections = await Promise.all(groups.map(async ({ icon, path, guides }) => 
     width: min(calc(100% - 2 * var(--home-gutter)), 72rem);
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: clamp(1.5rem, 3vw, 2.5rem);
   }
   section {
@@ -132,6 +135,6 @@ const sections = await Promise.all(groups.map(async ({ icon, path, guides }) => 
     }
     h2 a > :first-child { grid-column: auto; }
     ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
-    li a { font-size: 0.875rem; padding-block: 0.55rem; }
+    li a { font-size: 0.875rem; padding-block: 0.55rem; min-height: 44px; }
   }
 </style>

@@ -15,6 +15,7 @@
     "astro": "astro",
     "check:i18n": "node scripts/i18n-status.mjs --check",
     "check:links": "node scripts/check-links.mjs",
+    "sync:uptime-api": "node scripts/sync-uptime-api.mjs",
     "convert": "node scripts/convert-wikijs.mjs",
     "deploy": "node scripts/deploy-bunny.mjs"
   },

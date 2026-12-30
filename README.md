@@ -8,7 +8,7 @@ KuronekoServer の公式ドキュメント [wiki.krnk.org](https://wiki.krnk.org
 
 ## コンテンツの構成
 
-記事はすべて **Markdown (`.md`)** で管理しています。
+通常の記事は **Markdown (`.md`)** で管理しています。
 
 ```
 src/content/docs/
@@ -62,6 +62,9 @@ npm run preview   # ビルド結果をプレビュー
 npm run check:i18n # 各言語のページ欠落・余剰を検証（残っている日本語は音声例なども含めて報告）
 npm run check:links # 5言語のWiki内部リンクを検証
 ```
+
+Uptime の API リファレンスは `src/data/uptime-openapi.yaml` から5言語分を生成します。
+仕様を更新するときは `npm run sync:uptime-api` を実行します。
 
 ---
 

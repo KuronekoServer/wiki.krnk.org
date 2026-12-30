@@ -93,6 +93,14 @@ sidebar:
 
 [Nyan Streaming](https://nyst.live/terms/) / [Nyan Streaming Japan](https://jp.nyst.live/terms/) · abuse@krnk.org
 
+### 配信できないコンテンツ
+
+- 配信に必要な権利を持っていない著作物
+- 違法なコンテンツ
+- 悪意のあるコンテンツ
+
+Nyan Streaming で著作物を配信できるのは、配信する本人が必要な権利を持っている場合に限ります。詳しくは各サービスの利用規約をご確認ください。
+
 ### 楽曲利用の申請
 
 通常版と Japan で対象曲・報告方法が異なります。[楽曲利用申請](/services/streaming-service/nyan-streaming/dashboard/music-reports/)をご確認ください。

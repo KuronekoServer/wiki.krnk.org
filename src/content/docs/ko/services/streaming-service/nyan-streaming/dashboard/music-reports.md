@@ -8,9 +8,15 @@ sidebar:
 
 서비스별로 신고 방법이 다릅니다. 이용 전에 서비스 약관과 관리 단체의 작품 데이터베이스에서 인터랙티브 스트리밍 허용 범위를 확인하세요.
 
+:::tip
+JASRAC·NexTone 관리 곡을 방송에서 이용할 경우 **Nyan Streaming Japan** 이용을 권장합니다. 이용할 곡은 방송 전에 보고하는 것을 권장합니다.
+:::
+
 ## Nyan Streaming
 
-일반 서비스에서는 현재 **악곡 이용 신청** 메뉴가 보이지 않으며 직접 열어도 대시보드로 돌아갑니다. 일본 내 서버에서 라이브 방송에 사용한 [약관 제3조](https://nyst.live/terms/) 대상 NexTone 관리 곡을 신고하거나 정정하려면 방송 일시, 대상 방송, 곡명이나 작품 코드, 신고 또는 정정 내용을 [support@krnk.org](mailto:support@krnk.org)로 보내세요. 스트림 키와 비밀번호는 보내지 마세요.
+Nyan Streaming에서는 **방송에 필요한 권리를 보유한 저작물만** 방송할 수 있습니다. 권리가 없는 음악, 영상 및 기타 저작물은 방송하지 마세요. JASRAC·NexTone 관리 곡을 이용하려면 Nyan Streaming Japan을 검토하세요.
+
+**악곡 이용 신청**은 Nyan Streaming 메뉴에 표시되지 않습니다.
 
 ## Nyan Streaming Japan
 

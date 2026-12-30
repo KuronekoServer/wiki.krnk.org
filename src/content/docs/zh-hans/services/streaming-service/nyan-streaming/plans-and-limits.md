@@ -93,6 +93,14 @@ sidebar:
 
 [Nyan Streaming](https://nyst.live/terms/) / [Nyan Streaming Japan](https://jp.nyst.live/terms/) · abuse@krnk.org
 
+### 禁止直播的内容
+
+- 您没有必要直播权利的作品
+- 违法内容
+- 恶意内容
+
+在 Nyan Streaming 上，仅当直播者本人拥有必要权利时，才能直播受版权保护的作品。详情请参阅各服务的条款。
+
 ### 音乐使用报告
 
 两项服务的适用歌曲和报告方式不同。请参阅[音乐使用报告](/zh-hans/services/streaming-service/nyan-streaming/dashboard/music-reports/)。

@@ -8,9 +8,15 @@ sidebar:
 
 两项服务的申报方式不同。使用前，请查阅服务条款和管理团体的作品数据库，确认交互式直播的授权范围。
 
+:::tip
+直播中使用 JASRAC、NexTone 管理的乐曲时，建议使用 **Nyan Streaming Japan**，并建议在直播前报告所用乐曲。
+:::
+
 ## Nyan Streaming
 
-普通版目前不显示 **音乐使用报告** 菜单，直接打开该页会返回控制台。若在日本境内服务器直播时使用了[条款第 3 条](https://nyst.live/terms/)涵盖的 NexTone 管理乐曲，请将直播日期和时间、相关直播、作品名称或代码及申报或更正内容发送至 [support@krnk.org](mailto:support@krnk.org)。请勿发送推流密钥或密码。
+在 Nyan Streaming 上，**只能直播您拥有必要权利的作品**。请勿直播您没有相应权利的音乐、视频或其他作品。如需使用 JASRAC、NexTone 管理的乐曲，请考虑使用 Nyan Streaming Japan。
+
+Nyan Streaming 的菜单中不显示 **音乐使用报告**。
 
 ## Nyan Streaming Japan
 

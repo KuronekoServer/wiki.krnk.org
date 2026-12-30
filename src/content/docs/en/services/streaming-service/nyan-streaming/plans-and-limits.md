@@ -93,6 +93,14 @@ A terms violation may block an individual key, all keys in an organization or al
 
 [Nyan Streaming](https://nyst.live/terms/) / [Nyan Streaming Japan](https://jp.nyst.live/terms/) · abuse@krnk.org
 
+### Content You Cannot Stream
+
+- Copyrighted works you do not hold the necessary rights to stream
+- Illegal content
+- Malicious content
+
+On Nyan Streaming, you may stream a copyrighted work only if you personally hold the necessary rights. See the terms of each service for details.
+
 ### Applying to Use Music
 
 Coverage and reporting differ between services. See [Music Reports](/en/services/streaming-service/nyan-streaming/dashboard/music-reports/).

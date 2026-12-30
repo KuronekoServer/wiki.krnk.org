@@ -8,9 +8,15 @@ sidebar:
 
 Reporting depends on the service. Before streaming, check the service terms and the rights society’s database for permission to stream the work interactively.
 
+:::tip
+We recommend **Nyan Streaming Japan** for streams that use works managed by JASRAC or NexTone. We also recommend reporting the works before you stream.
+:::
+
 ## Nyan Streaming
 
-The standard service currently hides **Music Reports**. Opening the page directly returns you to the dashboard. To report or correct the use of NexTone works covered by [Article 3](https://nyst.live/terms/) in a live stream on a server in Japan, email [support@krnk.org](mailto:support@krnk.org) with the stream, date and time, title or work code, and details of the report or correction. Never include stream keys or passwords.
+On Nyan Streaming, you may only stream copyrighted works **that you hold the necessary rights to stream**. Do not stream music, video or other works without those rights. To use works managed by JASRAC or NexTone, consider Nyan Streaming Japan.
+
+**Music Reports** does not appear in the Nyan Streaming menu.
 
 ## Nyan Streaming Japan
 

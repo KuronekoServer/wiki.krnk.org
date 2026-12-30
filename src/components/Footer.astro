@@ -3,7 +3,6 @@
 // その下にサイト共通フッターを追加するオーバーライド。
 import logo from '../assets/logo.webp';
 import Default from '@astrojs/starlight/components/Footer.astro';
-import MotionEffects from './MotionEffects.astro';
 
 const lang = Astro.locals.starlightRoute.lang || 'ja';
 
@@ -53,7 +52,10 @@ const columns = [
   ))}
 </footer>
 
-<MotionEffects />
+<script>
+  import '../scripts/footer-links';
+  import '../scripts/site-motion';
+</script>
 
 <style>
   .site-footer {

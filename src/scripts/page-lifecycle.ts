@@ -1,4 +1,7 @@
-// Adapted from krnk.org/src/scripts/page-lifecycle.ts.
+import { preserveAnchorAnimations } from './persist-anchor-animations';
+
+document.addEventListener('astro:before-swap', preserveAnchorAnimations);
+
 // Processed Astro scripts run once; reconnect behavior to each new document body.
 export function onPageLoad(setup: (signal: AbortSignal) => void | (() => void)) {
   let body: HTMLElement | undefined;

@@ -7,7 +7,7 @@ const close: Record<string, string> = {
 };
 ---
 
-<div class="sidebar-navigation">
+<div class="sidebar-navigation anchor-navigation">
   <div class="drawer-title sl-flex md:sl-hidden">
     <span>{Astro.locals.t('menuButton.accessibleLabel')}</span>
     <button popovertarget="starlight__sidebar" popovertargetaction="hide"
@@ -16,6 +16,7 @@ const close: Record<string, string> = {
     </button>
   </div>
   <Default />
+  <span class="anchor-highlight hover-highlight" aria-hidden="true"></span>
 </div>
 
 <style>

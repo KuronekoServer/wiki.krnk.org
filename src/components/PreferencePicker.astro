@@ -1,0 +1,201 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import config from 'virtual:starlight/user-config';
+
+interface Props { type: 'theme' | 'language' }
+const { type } = Astro.props;
+const theme = type === 'theme';
+const { locale, lang } = Astro.locals.starlightRoute;
+const path = Astro.url.pathname.startsWith('/404') ? '/'
+  : locale ? Astro.url.pathname.slice(locale.length + 1) : Astro.url.pathname;
+const languages = Object.entries(config.locales ?? {}).map(([code, item]) => ({
+  label: item.label,
+  lang: item.lang,
+  href: code === 'root' ? path : '/' + code + path,
+}));
+const current = languages.find((item) => item.lang === lang);
+const themes = [
+  { value: 'dark', icon: 'moon', label: Astro.locals.t('themeSelect.dark') },
+  { value: 'light', icon: 'sun', label: Astro.locals.t('themeSelect.light') },
+  { value: 'auto', icon: 'laptop', label: Astro.locals.t('themeSelect.auto') },
+] as const;
+const label = theme ? Astro.locals.t('themeSelect.accessibleLabel') : Astro.locals.t('languageSelect.accessibleLabel');
+---
+
+<details class:list={['preference-picker', type + '-picker']}>
+  <summary class="glass">
+    <span class="sr-only">{label}</span>
+    {theme ? themes.map((item) => (
+      <span class="theme-label" data-value={item.value} hidden={item.value !== 'auto'}>
+        <Icon name={item.icon} size="1.05rem" />
+        <span>{item.label}</span>
+      </span>
+    )) : current?.label}
+    <Icon name="down-caret" class="caret" size="1.15rem" />
+  </summary>
+  <div class:list={['picker-popup', 'anchor-navigation', type + '-popup']} role="group" aria-label={label}>
+    {theme ? themes.map((item) => (
+      <button type="button" data-value={item.value} aria-pressed={item.value === 'auto'}>
+        <Icon name={item.icon} size="1.05rem" />
+        {item.label}
+        <Icon name="approve-check" class="check" size="1rem" />
+      </button>
+    )) : languages.map((item) => (
+      <a lang={item.lang} hreflang={item.lang} href={item.href} data-astro-reload
+        aria-current={item.lang === lang ? 'true' : undefined}
+        data-selection-anchor={item.lang === lang ? 'true' : undefined}>
+        {item.label}
+        {item.lang === lang && <Icon name="approve-check" class="check" size="1rem" />}
+      </a>
+    ))}
+    <span class="anchor-highlight selection-highlight" aria-hidden="true"></span>
+    <span class="anchor-highlight hover-highlight" aria-hidden="true"></span>
+  </div>
+  {/* Use Starlight's storage, system preference and theme synchronization. */}
+  {theme && <div hidden><ThemeSelect /></div>}
+</details>
+
+<script>
+  import { onPageLoad } from '../scripts/page-lifecycle';
+  onPageLoad((signal) => {
+    for (const picker of document.querySelectorAll<HTMLDetailsElement>('.preference-picker')) {
+      const trigger = picker.querySelector('summary')!;
+      const items = [...picker.querySelectorAll<HTMLElement>('.picker-popup > :is(a,button)')];
+      const select = picker.querySelector('select');
+      if (select) {
+        const sync = () => {
+          for (const label of picker.querySelectorAll<HTMLElement>('.theme-label')) {
+            label.hidden = label.dataset.value !== select.value;
+          }
+          for (const button of items) {
+            const active = button.dataset.value === select.value;
+            button.setAttribute('aria-pressed', String(active));
+            if (active) button.dataset.selectionAnchor = 'true';
+            else delete button.dataset.selectionAnchor;
+          }
+        };
+        sync();
+        for (const item of items) {
+          item.addEventListener('click', () => {
+            select.value = item.dataset.value!;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            sync();
+            picker.open = false;
+            trigger.focus({ preventScroll: true });
+          }, { signal });
+        }
+      }
+      const closeOutside = (event: Event) => {
+        if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
+      };
+      document.addEventListener('pointerdown', closeOutside, { signal });
+      document.addEventListener('focusin', closeOutside, { signal });
+      picker.addEventListener('toggle', () => {
+        if (!picker.open) picker.querySelector('.picker-popup')?.removeAttribute('data-highlight');
+      }, { signal });
+      picker.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && picker.open) {
+          picker.open = false;
+          trigger.focus({ preventScroll: true });
+          return;
+        }
+        const index = items.findIndex((item) => item === document.activeElement);
+        const last = items.length - 1;
+        const next = ({
+          ArrowDown: index === last ? 0 : index + 1,
+          ArrowUp: index <= 0 ? last : index - 1,
+          Home: 0,
+          End: last,
+        } as Record<string, number>)[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        picker.open = true;
+        items[next]?.focus();
+      }, { signal });
+    }
+  });
+</script>
+
+<style>
+  .preference-picker { position: relative; }
+  .preference-picker[open] { z-index: 1; }
+  .theme-label:not([hidden]) { display: inline-flex; gap: 0.55rem; align-items: center; }
+  .picker-popup button { width: 100%; background: transparent; font: inherit; cursor: pointer; border: 0; }
+  .picker-popup button[aria-pressed="false"] :global(.check) { visibility: hidden; }
+  .picker-popup :global(.check) { margin-inline-start: auto; }
+  .theme-picker summary { padding-inline: 20px; }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    gap: 18px;
+    min-height: 58px;
+    padding-inline: 26px 20px;
+    font-size: 0.825rem;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.caret) { transition: transform 300ms; }
+  [open] summary :global(.caret) { transform: rotate(180deg); }
+  .picker-popup {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: calc(100% + 12px);
+    padding: 8px;
+    min-width: 180px;
+    max-height: calc(100dvh - var(--sl-nav-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--docs-border);
+    border-radius: 32px;
+    background: var(--popup);
+    backdrop-filter: blur(24px);
+    box-shadow: var(--glass-shadow);
+    transform-origin: top right;
+  }
+  .picker-popup :is(a, button) {
+    gap: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-1);
+    border-radius: 24px;
+    text-decoration: none;
+    line-height: 1.6;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Open immediately so the first arrow key can focus the links. */
+    details:not([open])::details-content {
+      transition: content-visibility 300ms allow-discrete;
+    }
+    .picker-popup {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [open] .picker-popup {
+      opacity: 1;
+      transform: none;
+      @starting-style { opacity: 0; transform: translateY(-12px) scale(0.96); }
+    }
+  }
+  @container header (max-width: 57rem) {
+    .theme-picker summary { width: 58px; padding: 0; justify-content: center; }
+    .theme-picker :global(.caret) { display: none; }
+    .theme-label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (max-width: 49.99rem) {
+    .theme-picker summary { width: 54px; }
+    .theme-popup { inset-inline-end: -32px; }
+    summary { min-height: 54px; gap: 10px; padding-inline: 18px 14px; font-size: 0.8rem; }
+  }
+  @media (max-width: 23.5rem) {
+    .theme-picker summary { width: 44px; min-height: 44px; }
+    .theme-popup { inset-inline-end: -60px; }
+    summary { padding-inline: 12px; gap: 4px; min-height: 44px; }
+  }
+</style>

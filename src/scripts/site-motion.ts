@@ -5,22 +5,68 @@ import { onPageLoad } from './page-lifecycle';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
-// Keep the last anchor while the pill fades, as in krnk.org's navigation.ts.
+// Keep the two independent highlights and the in-flight transitions used by krnk.org.
+let incoming: HTMLElement | null = null;
+document.addEventListener('astro:before-swap', ({ newDocument }) => {
+  incoming = newDocument.querySelector('.home-nav');
+});
+document.addEventListener('astro:after-swap', () => {
+  const nav = document.querySelector('.home-nav');
+  if (nav && incoming) {
+    const next = incoming.querySelector('a[aria-current]');
+    for (const link of nav.querySelectorAll('a[data-nav-path]')) {
+      if (link.getAttribute('href') === next?.getAttribute('href')) {
+        link.setAttribute('aria-current', next!.getAttribute('aria-current')!);
+        link.setAttribute('data-selection-anchor', 'true');
+      } else {
+        link.removeAttribute('aria-current');
+        link.removeAttribute('data-selection-anchor');
+      }
+    }
+  }
+  incoming = null;
+});
+
 onPageLoad((signal) => {
-  for (const nav of document.querySelectorAll<HTMLElement>('.anchor-navigation')) {
-    const highlight = (item: EventTarget | null) => {
-      const link = item instanceof Element && item.closest('a');
-      if (!link) return;
-      nav.querySelector('[data-hover-anchor]')?.removeAttribute('data-hover-anchor');
-      link.setAttribute('data-hover-anchor', '');
-      nav.toggleAttribute('data-highlight', true);
-    };
-    nav.addEventListener('pointerover', (event) => {
-      if (event.pointerType !== 'touch') highlight(event.target);
+  const setAnchor = (host: HTMLElement, attribute: string, link: HTMLElement) => {
+    const initial = !host.querySelector(`[${attribute}]`);
+    const indicator = host.querySelector<HTMLElement>(
+      attribute === 'data-hover-anchor' ? '.hover-highlight' : '.selection-highlight'
+    );
+    if (initial && indicator) indicator.style.transition = 'none';
+    host.querySelectorAll(`[${attribute}]`).forEach((item) => item.removeAttribute(attribute));
+    link.setAttribute(attribute, 'true');
+    if (initial && indicator) {
+      void indicator.offsetWidth;
+      indicator.style.transition = '';
+    }
+  };
+  const hover = (host: HTMLElement, link: HTMLElement | null) => {
+    if (link) setAnchor(host, 'data-hover-anchor', link);
+    host.toggleAttribute('data-highlight', !!link);
+  };
+  for (const host of document.querySelectorAll<HTMLElement>('.anchor-navigation')) {
+    // The document-level Astro router prevents default on local links. Start
+    // the selection on the navigation itself, before that listener runs.
+    host.addEventListener('click', (event) => {
+      if (reduced.matches || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLElement>('a[data-nav-path], .language-popup a');
+      if (link) setAnchor(host, 'data-selection-anchor', link);
     }, { signal });
-    nav.addEventListener('pointerleave', () => nav.removeAttribute('data-highlight'), { signal });
-    nav.addEventListener('focusin', (event) => highlight(event.target), { signal });
-    nav.addEventListener('focusout', () => nav.removeAttribute('data-highlight'), { signal });
+    host.addEventListener('pointerover', (event) => {
+      if (event.pointerType === 'touch') return;
+      const link = (event.target as HTMLElement).closest<HTMLElement>('a,button,summary');
+      if (link) hover(host, link);
+    }, { signal });
+    host.addEventListener('pointerleave', () => hover(host, null));
+    host.addEventListener('focusin', (event) => {
+      const link = (event.target as HTMLElement).closest<HTMLElement>('a,button,summary');
+      if (link && (host.matches('.picker-popup') || link.matches(':focus-visible'))) hover(host, link);
+    }, { signal });
+    host.addEventListener('focusout', (event) => {
+      if (!host.contains(event.relatedTarget as Node)) hover(host, null);
+    }, { signal });
   }
 
   const pane = document.getElementById('starlight__sidebar');
@@ -30,6 +76,87 @@ onPageLoad((signal) => {
     if (header) header.inert = open;
     if (open) pane.querySelector('button')?.focus({ preventScroll: true });
   }, { signal });
+});
+
+// Each departing line finishes its own animation, even during rapid re-entry.
+onPageLoad((pageSignal) => {
+  const enabled = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+  let controller: AbortController | undefined;
+  const update = () => {
+    controller?.abort();
+    if (!enabled.matches) return;
+    controller = new AbortController();
+    const { signal } = controller;
+    const cards = document.querySelectorAll<HTMLElement>(
+      '.directory section, .pagination-links a, .sl-markdown-content .card'
+    );
+    const lines = new Map<HTMLElement, { grow: Animation; opacity: Animation }>();
+    const removeLine = (line: HTMLElement) => {
+      const animations = lines.get(line);
+      animations?.grow.cancel();
+      animations?.opacity.cancel();
+      lines.delete(line);
+      line.remove();
+    };
+    cards.forEach((card) => {
+      card.dataset.lineMotion = '';
+      let activeLine: HTMLElement | undefined;
+      card.addEventListener(
+        'pointerenter',
+        (event) => {
+          if (event.pointerType === 'touch') return;
+          const line = document.createElement('span');
+          line.className = 'card-hover-line';
+          line.setAttribute('aria-hidden', 'true');
+          card.append(line);
+          lines.set(line, {
+            grow: line.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+              duration: 700,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              fill: 'forwards',
+            }),
+            opacity: line.animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: 120,
+              easing: 'ease',
+              fill: 'forwards',
+            }),
+          });
+          activeLine = line;
+        },
+        { signal }
+      );
+      card.addEventListener(
+        'pointerleave',
+        () => {
+          const line = activeLine;
+          activeLine = undefined;
+          const animations = line && lines.get(line);
+          if (!line || !animations) return;
+          const opacity = getComputedStyle(line).opacity;
+          animations.opacity.cancel();
+          animations.opacity = line.animate([{ opacity }, { opacity: 0 }], {
+            duration: 250,
+            easing: 'ease',
+            fill: 'forwards',
+          });
+          // Each departing line finishes growing and fading independently of subsequent hovers.
+          void Promise.allSettled([animations.grow.finished, animations.opacity.finished]).then(
+            () => removeLine(line)
+          );
+        },
+        { signal }
+      );
+    });
+    signal.addEventListener('abort', () => {
+      lines.forEach((_animations, line) => removeLine(line));
+      cards.forEach((card) => {
+        delete card.dataset.lineMotion;
+      });
+    }, { once: true });
+  };
+  update();
+  enabled.addEventListener('change', update, { signal: pageSignal });
+  return () => controller?.abort();
 });
 
 // Match krnk.org's wheel response. Leave the tree, TOC, search and touch scrolling native.
@@ -50,7 +177,7 @@ onPageLoad((signal) => {
       lerp: 0.075,
       syncTouch: false,
       stopInertiaOnNavigate: true,
-      prevent: (el) => el.matches('.sidebar-pane, .right-sidebar, .dropdown, dialog, .language-popup'),
+      prevent: (el) => el.matches('.sidebar-pane, .right-sidebar, .dropdown, dialog, .picker-popup'),
       virtualScroll: () => !document.body.hasAttribute('data-search-modal-open'),
     });
   };
@@ -103,49 +230,24 @@ onPageLoad((signal) => {
   return () => { interrupt(); scroll?.destroy(); };
 });
 
-// Adapt krnk.org's touch-motion interpolation to the shorter Wiki hero.
+// Only the logo changes when the title leaves the viewport. The image stays still.
 onPageLoad((signal) => {
-  const hero = document.querySelector<HTMLElement>('.wiki-hero');
-  const background = hero?.querySelector<HTMLElement>('.hero-background');
   const header = document.querySelector<HTMLElement>('.docs-header');
-  const title = hero?.querySelector('h1');
-  if (!hero || !background || !header || !title) return;
-
-  let current = 0, target = 0, frame = 0, last = 0;
-  let height = 1, threshold = 0;
-  const tick = (now: number) => {
-    frame = 0;
-    const elapsed = last ? Math.min(now - last, 64) : 16;
-    last = now;
-    current += (target - current) * (1 - Math.exp(-elapsed / 80));
-    if (Math.abs(target - current) < 0.0001) current = target;
-    background.style.filter = current ? `blur(${current * 18}px) brightness(${1 - current})` : '';
-    background.style.opacity = String(1 - current);
-    background.style.transform = `translateY(${-Math.min(innerHeight * 0.18, 180) * current}px)`;
-    if (current !== target) frame = requestAnimationFrame(tick);
-    else last = 0;
-  };
-  const update = () => {
-    header.toggleAttribute('data-show-title', scrollY >= threshold);
-    target = reduced.matches ? 0 : Math.min(1, Math.max(0, scrollY / height));
-    if (reduced.matches) current = 0;
-    if (!frame) frame = requestAnimationFrame(tick);
-  };
+  const title = document.querySelector<HTMLElement>('.wiki-hero h1');
+  if (!header || !title) return;
+  let observer: IntersectionObserver | undefined;
   const measure = () => {
-    height = Math.max(1, hero.offsetHeight);
-    threshold = title.getBoundingClientRect().bottom + scrollY - header.getBoundingClientRect().bottom;
-    update();
+    observer?.disconnect();
+    const bottom = Math.ceil(header.getBoundingClientRect().bottom);
+    header.toggleAttribute('data-show-title', title.getBoundingClientRect().bottom <= bottom);
+    observer = new IntersectionObserver(([entry]) => {
+      header.toggleAttribute('data-show-title', !entry.isIntersecting);
+    }, { rootMargin: `-${bottom}px 0px 0px` });
+    observer.observe(title);
   };
-  const resize = new ResizeObserver(measure);
-  resize.observe(hero);
-  resize.observe(header);
-  window.addEventListener('scroll', update, { passive: true, signal });
-  reduced.addEventListener('change', update, { signal });
   measure();
-  return () => {
-    resize.disconnect();
-    cancelAnimationFrame(frame);
-  };
+  window.addEventListener('resize', measure, { signal });
+  return () => observer?.disconnect();
 });
 
 // Follow Starlight's active item, without taking over its heading detection.

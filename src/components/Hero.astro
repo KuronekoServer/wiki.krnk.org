@@ -7,11 +7,7 @@ const { title, hero } = Astro.locals.starlightRoute.entry.data;
 
 <section class="wiki-hero">
   <div class="backdrop" aria-hidden="true">
-    <div class="hero-background" data-hero-intro data-intro-state="static">
-      <img src="/wiki/background-1920.webp" alt="" width="1920" height="1080" fetchpriority="high" />
-      <video muted playsinline preload="none" tabindex="-1" disablepictureinpicture
-        data-mobile-src="/wiki/reverse-768.mp4" data-src="/wiki/reverse-1280.mp4"></video>
-    </div>
+    <img src="/wiki/background-1920.webp" alt="" width="1920" height="1080" fetchpriority="high" />
   </div>
   <p class="brand" translate="no">KuronekoServer Wiki</p>
   <h1 id="_top" data-page-title>{title}</h1>
@@ -49,27 +45,13 @@ const { title, hero } = Astro.locals.starlightRoute.entry.data;
     filter: invert(1);
     opacity: 0.65;
   }
-  .hero-background {
-    position: absolute;
-    inset: -24px;
-  }
-  .hero-background > * {
+  .backdrop img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center 52%;
-  }
-  video {
-    opacity: 0;
-    transition: opacity 320ms ease-out;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    [data-intro-state="playing"] video { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    video { display: none; }
   }
   .brand {
     color: var(--sl-color-gray-2);

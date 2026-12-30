@@ -101,26 +101,14 @@ body {
   letter-spacing: 0.015em;
 }
 
-/* Smooth route changes driven by Astro's client router. */
-@keyframes docs-page-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes docs-page-in {
-  from {
-    opacity: 0;
-  }
-}
-
-::view-transition-old(root) {
-  animation: 120ms cubic-bezier(0.4, 0, 1, 1) both docs-page-out;
-}
-
+/* Match the immediate root swap in krnk.org's MainLayout. */
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) 30ms both docs-page-in;
+  animation: none;
+  mix-blend-mode: normal;
 }
+::view-transition-old(root) { display: none; }
+.home-nav { view-transition-name: none; }
 
 ::selection {
   background: var(--sl-color-accent);
@@ -171,7 +159,7 @@ body {
   max-width: 0;
   margin-inline: 0;
 }
-@container header (max-width: 59rem) {
+@container header (max-width: 71rem) {
   .site-title span { max-width: 0; margin-inline: 0; }
 }
 .site-title img {
@@ -186,48 +174,56 @@ body {
   isolation: isolate;
   anchor-scope: all;
 }
-.anchor-navigation a {
-  transition: background-color 150ms, color 150ms;
+.anchor-navigation :is(a, button), .preference-picker summary, .sl-menu-button {
+  transition: background-color 180ms, color 180ms, scale 150ms;
 }
-.anchor-navigation a:is([aria-current], :focus-visible) {
-  background: var(--docs-selected);
-}
+.anchor-navigation :is([aria-current], [aria-pressed="true"]) { background: var(--docs-selected); }
 @media (hover: hover) {
-  .anchor-navigation a:hover { background: var(--docs-surface-hover); }
+  .anchor-navigation :is(a, button):hover { background: var(--docs-surface-hover); }
+}
+.anchor-highlight {
+  --highlight-movement: top 350ms var(--ease-out), left 350ms var(--ease-out),
+    width 350ms var(--ease-out), height 350ms var(--ease-out);
+  display: none;
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .anchor-navigation a, .language-picker summary, .sl-menu-button {
-    transition: background-color 180ms, color 180ms, scale 150ms;
-  }
-  :is(.anchor-navigation a, .language-picker summary, .sl-menu-button):active {
+  :is(.anchor-navigation:not(.sidebar-navigation) a, .anchor-navigation button, .preference-picker summary, .sl-menu-button):active {
     scale: 0.96;
   }
   @supports (anchor-scope: all) and (left: anchor(left)) and (width: anchor-size(width)) {
-    .anchor-navigation a[data-hover-anchor] {
-      anchor-name: --hovered-item;
+    .anchor-navigation [data-selection-anchor] { anchor-name: --selected-item; }
+    .anchor-navigation [data-hover-anchor] { anchor-name: --hovered-item; }
+    .anchor-navigation [data-selection-anchor][data-hover-anchor] {
+      anchor-name: --selected-item, --hovered-item;
+    }
+    .anchor-navigation :is(a, button):is([aria-current], [aria-pressed], [data-hover-anchor]) {
       background: transparent;
     }
-    .anchor-navigation a[aria-current] { background: var(--docs-selected); }
-    .anchor-navigation::after {
-      content: '';
+    .anchor-highlight {
       display: block;
       position: absolute;
-      position-anchor: --hovered-item;
+      position-anchor: --selected-item;
       top: anchor(top, 8px);
       left: anchor(left, 8px);
       width: anchor-size(width, 0px);
       height: anchor-size(height, 0px);
       border-radius: 999px;
-      pointer-events: none;
       z-index: -1;
+      background: var(--docs-selected);
+      transition: var(--highlight-movement);
+    }
+    .hover-highlight {
+      position-anchor: --hovered-item;
+      background: rgb(189 189 189 / 5.5%);
       opacity: 0;
-      background: var(--docs-surface-hover);
+      transition: var(--highlight-movement), opacity 200ms ease-out;
     }
-    .anchor-navigation:has([data-hover-anchor])::after {
-      transition: top 350ms var(--ease-out), left 350ms var(--ease-out),
-        width 350ms var(--ease-out), height 350ms var(--ease-out), opacity 200ms ease-out;
+    :root[data-theme="light"] .hover-highlight { background: rgb(0 0 0 / 6%); }
+    .anchor-navigation[data-highlight] .hover-highlight { opacity: 1; }
+    #starlight__sidebar .anchor-navigation :is(a, summary)[data-hover-anchor]:not([aria-current]) {
+      background: transparent;
     }
-    .anchor-navigation[data-highlight]::after { opacity: 1; }
   }
 }
 .docs-search button[data-open-modal] {
@@ -466,6 +462,7 @@ main[data-pagefind-body]:has(.sl-markdown-content > .sl-heading-wrapper.level-h1
   padding-block: 0.5rem;
   color: var(--sl-color-gray-3);
   line-height: 1.45;
+  transition: color 180ms;
 }
 
 .right-sidebar-panel a:hover,
@@ -588,7 +585,7 @@ main[data-pagefind-body]:has(.sl-markdown-content > .sl-heading-wrapper.level-h1
     font-size: 1.25rem;
   }
   .mobile-preferences { border: 0; }
-  .mobile-preferences starlight-lang-select { display: none; }
+  .mobile-preferences :is(starlight-lang-select, starlight-theme-select) { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     .sidebar-pane[popover] {
       transition: opacity 300ms ease-out, transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -616,6 +613,28 @@ main[data-pagefind-body]:has(.sl-markdown-content > .sl-heading-wrapper.level-h1
   }
 
   .sl-markdown-content td a { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 23.5rem) {
+  :root { --sl-menu-button-size: 44px; }
+  .site-title { padding: 7px; }
+  .docs-header, .docs-controls { gap: 6px; }
+  .docs-header .docs-search button[data-open-modal], .sl-menu-button { width: 44px; height: 44px; }
+}
+
+[data-line-motion] { position: relative; }
+[data-line-motion] > .card-hover-line {
+  position: absolute;
+  pointer-events: none;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--docs-border-strong);
+  transform-origin: left;
+}
+@media (hover: hover) {
+  .directory section[data-line-motion]::before, .pagination-links a[data-line-motion]::after {
+    content: none;
+  }
 }
 
 /* The underline finishes entering even on a quick pointer pass. */
@@ -654,11 +673,6 @@ main[data-pagefind-body]:has(.sl-markdown-content > .sl-heading-wrapper.level-h1
 
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
-
   *,
   *::before,
   *::after {

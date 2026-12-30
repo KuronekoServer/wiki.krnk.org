@@ -1,32 +1,43 @@
 ---
 import SiteTitle from 'virtual:starlight/components/SiteTitle';
-import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import config from 'virtual:starlight/user-config';
 import SearchBox from './SearchBox.astro';
-import LanguagePicker from './LanguagePicker.astro';
+import PreferencePicker from './PreferencePicker.astro';
 import { Icon } from '@astrojs/starlight/components';
-import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 
 const { entry, sidebar, siteTitleHref, lang } = Astro.locals.starlightRoute;
 const links = sidebar.flatMap((item) => item.type === 'link' ? [item] :
   item.entries.filter((child) => child.type === 'link'));
 const home = { ja: 'ホーム', en: 'Home', ko: '홈', 'zh-CN': '首页', 'zh-TW': '首頁' };
+const github = config.social?.find((link) => link.icon === 'github');
+const destinations = [{ href: siteTitleHref, label: home[lang as keyof typeof home] ?? home.en }, ...links];
+const active = destinations.find(({ href }) => Astro.url.pathname === href)
+  ?? links.find(({ href }) => Astro.url.pathname.startsWith(href));
 ---
 
 <div class="docs-header">
   <SiteTitle />
-  {entry.data.hero ? (
-    <nav class="home-nav glass anchor-navigation sl-hidden md:sl-flex" aria-label={Astro.locals.t('sidebarNav.accessibleLabel')}>
-      <a href={siteTitleHref} aria-current="page">{home[lang as keyof typeof home] ?? home.ja}</a>
-      {links.map(({ label, href }) => <a href={href}>{label}</a>)}
-      <a class="community" href="https://discord.krnk.org">
-        <Icon name="discord" size="1rem" /> Discord
+  {!entry.data.hero && <SearchBox />}
+  <nav class="home-nav glass anchor-navigation sl-hidden md:sl-flex"
+    transition:persist={`wiki-nav-${lang}`} transition:animate="none"
+    aria-label={Astro.locals.t('sidebarNav.accessibleLabel')}>
+    {destinations.map((item) => (
+      <a href={item.href} data-nav-path={item.href}
+        aria-current={item === active ? (item.href === Astro.url.pathname ? 'page' : 'location') : undefined}
+        data-selection-anchor={item === active ? 'true' : undefined}>
+        {item.label}
       </a>
-    </nav>
-  ) : <SearchBox />}
+    ))}
+    <a class="community" href="https://discord.krnk.org">
+      <Icon name="discord" size="1rem" /> Discord
+    </a>
+    {github && <a class="github" href={github.href} aria-label={github.label}><Icon name="github" size="1rem" /></a>}
+    <span class="anchor-highlight selection-highlight" aria-hidden="true"></span>
+    <span class="anchor-highlight hover-highlight" aria-hidden="true"></span>
+  </nav>
   <div class="docs-controls">
-    {!entry.data.hero && <div class="social glass anchor-navigation sl-hidden lg:sl-flex"><SocialIcons /></div>}
-    <div class="theme-control glass sl-hidden md:sl-flex"><ThemeSelect /></div>
-    <LanguagePicker />
+    <PreferencePicker type="theme" />
+    <PreferencePicker type="language" />
   </div>
 </div>
 
@@ -70,48 +81,27 @@ const home = { ja: 'ホーム', en: 'Home', ko: '홈', 'zh-CN': '首页', 'zh-TW
     padding: 9px 14px;
     border-radius: 999px;
   }
-  .theme-control {
-    width: 58px;
-    height: 58px;
-    align-items: center;
-    justify-content: center;
-  }
-  .social { padding: 8px; gap: 4px; }
-  .social :global(a) {
-    justify-content: center;
-    align-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    margin: 0;
-  }
-  .theme-control :global(select) {
-    margin: 0;
-    width: 3.5rem;
-    height: 3.5rem;
-    padding: 0;
-    color: transparent;
-    border-radius: 50%;
-  }
-  .theme-control :global(.caret) { display: none; }
-  .theme-control :global(.label-icon) {
-    inset-inline-start: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 1.1rem;
-  }
   @media (min-width: 50rem) {
     .docs-header {
       justify-content: space-between;
       gap: 12px;
     }
-    .docs-header :global(.docs-search) { width: min(32rem, 40%); }
+    .docs-header :global(.docs-search) { flex: 1; max-width: 17rem; min-width: 58px; }
     .docs-controls { margin: 0; gap: 12px; }
   }
-  @container header (max-width: 68rem) {
+  @container header (max-width: 83rem) {
+    .home-nav .github { display: none; }
+    :global(.docs-search button > kbd) { display: none; }
+  }
+  @container header (max-width: 76rem) {
+    :global(.docs-search button[data-open-modal] > :is(kbd,span)) { display: none; }
+    :global(.docs-search button[data-open-modal]) { padding: 0; width: 58px; justify-content: center; }
+  }
+  @container header (max-width: 73rem) {
     .home-nav .community { display: none; }
     .home-nav a { padding-inline: 0.65rem; }
   }
-  @container header (max-width: 44rem) {
+  @container header (max-width: 52rem) {
     .home-nav a:first-child { display: none; }
     .home-nav a { padding-inline: 0.4rem; }
   }

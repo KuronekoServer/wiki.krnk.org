@@ -1,7 +1,7 @@
 ---
 title: "Public API"
 description: "The specification and usage of Nyan Streaming's public API (retrieving server status, streaming status, and viewer counts)"
-lastUpdated: 2026-07-16T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 10
 ---
@@ -10,13 +10,14 @@ sidebar:
 
 Nyan Streaming provides a read-only public API for retrieving **server status** and an **organization's streaming status and viewer counts**. You can use it for live displays on your own site, external aggregation of viewer counts, integration with monitoring tools, and more.
 
-- **Base URL**: `https://api.nyst.live/api/v1`
-- All responses are JSON.
-- The current public API is **read-only** (retrieving streaming status and viewer counts).
+- Nyan Streaming: `https://api.nyst.live/api/v1`
+- Nyan Streaming Japan: `https://api.jp.nyst.live/api/v1`
+
+Append the paths below to the base URL. All requests are read-only GETs.
 
 ## Authentication
 
-`/status` and `/viewers` require an **API key**. Issue one from [Settings › API Keys](https://nyst.live/settings/api-keys) in the dashboard, and send it as a Bearer token in the `Authorization` header.
+For `/status` and `/viewers/{streamkey}`, create a key in **Settings → API Keys** for the relevant service.
 
 ```
 Authorization: Bearer <YOUR_API_KEY>
@@ -25,7 +26,7 @@ Authorization: Bearer <YOUR_API_KEY>
 - API keys are strings that begin with `nyst_live_`.
 - The key is only shown when it is issued. **Copy it on the spot** (it will not be shown again).
 - You can optionally set an **expiration** on a key. You can **revoke** keys you no longer need from the dashboard.
-- `/health` and `/openapi.json` do **not require authentication**.
+- GET `/health` · `/openapi.json` · `/servers/map.svg` — no authentication
 
 :::caution
 API keys are confidential. Do not embed them directly in public repositories or client-side code. If one leaks, revoke it from the dashboard and issue a new key.
@@ -33,11 +34,13 @@ API keys are confidential. Do not embed them directly in public repositories or 
 
 ## Rate Limits
 
-`/status` and `/viewers` are limited to **a default of 100 requests per hour across the entire organization** (administrators can raise this).
+`/status` and `/viewers/{streamkey}` share a default quota of **100 requests per hour** across all API keys in the organization. It resets at the top of each hour. Save these headers from successful responses.
 
-- Each response includes `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` headers so you can check the remaining allowance.
-- Exceeding the limit returns `429` (with a `Retry-After` header).
-- `/health` is not subject to rate limiting.
+- `X-RateLimit-Limit` — quota
+- `X-RateLimit-Remaining` — requests left
+- `X-RateLimit-Reset` — next reset (Unix seconds)
+
+A 429 may lack `Retry-After`. Wait until the next reset.
 
 ## OpenAPI Specification
 
@@ -49,24 +52,14 @@ https://api.nyst.live/api/v1/openapi.json
 
 ## Response Format
 
-On success:
+`/openapi.json` returns the specification directly and `/servers/map.svg` returns the region map (`image/svg+xml`). Other JSON responses follow these examples.
 
 ```json
-{
-  "success": true,
-  "data": { ... },
-  "request_id": "req_…"
-}
+{"success":true,"data":{"all_servers_online":false,"online_servers":0,"offline_servers":0,"total_servers":0,"servers":[]},"request_id":"…"}
 ```
 
-On failure:
-
 ```json
-{
-  "success": false,
-  "error": { "code": "…", "message": "…" },
-  "request_id": "req_…"
-}
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Invalid API key"},"request_id":"…"}
 ```
 
 ## Endpoints
@@ -79,26 +72,7 @@ Returns the online status of all delivery nodes.
 curl https://api.nyst.live/api/v1/health
 ```
 
-```json
-{
-  "success": true,
-  "data": {
-    "all_servers_online": true,
-    "online_servers": 1,
-    "offline_servers": 0,
-    "total_servers": 1,
-    "servers": [
-      {
-        "id": "node-1",
-        "label": "tokyo-1",
-        "region": "ap-northeast-1",
-        "status": "active",
-        "online": true
-      }
-    ]
-  }
-}
-```
+Each `servers[]` entry contains `id`, `label`, `region`, `status`, `last_heartbeat` and `online`.
 
 ### GET /status — Viewer Counts Across All of an Organization's Streams (API Key Required)
 
@@ -109,69 +83,38 @@ curl https://api.nyst.live/api/v1/status \
   -H "Authorization: Bearer $NYST_API_KEY"
 ```
 
-```json
-{
-  "success": true,
-  "data": {
-    "organization_id": "org_…",
-    "total_streams": 2,
-    "total_viewers": 134,
-    "streams": [
-      {
-        "stream_key_id": "…",
-        "stream_id": "…",
-        "name": "Main",
-        "status": "active",
-        "viewer_count": 120
-      }
-    ]
-  }
-}
-```
+- `data`: `organization_id`, `total_streams`, `total_viewers`, `moq_viewers`, `streams[]`
+- `streams[]`: `stream_key_id`, `stream_id`, `name`, `status`, `viewer_count`, `moq_viewers`
 
-### GET /viewers/&#123;streamkey&#125; — Viewer Count for a Specific Stream (API Key Required)
+`status` describes the key. `total_streams` includes keys that are not live. `moq_viewers` is included in viewer totals.
 
-Returns the viewer count for the specified stream (`stream_id` or the stream key id), **with a per-node breakdown**.
+### GET `/viewers/{streamkey}`
+
+Use `stream_id` or `stream_key_id` from the same organization. Never put the ingest secret in the URL.
 
 ```bash
 curl https://api.nyst.live/api/v1/viewers/STREAM_ID \
   -H "Authorization: Bearer $NYST_API_KEY"
 ```
 
-```json
-{
-  "success": true,
-  "data": {
-    "organization_id": "org_…",
-    "stream": {
-      "stream_key_id": "…",
-      "stream_id": "…",
-      "name": "Main",
-      "status": "active"
-    },
-    "viewer_count": 120,
-    "node_viewers": [
-      {
-        "node_id": "node-1",
-        "label": "tokyo-1",
-        "region": "ap-northeast-1",
-        "viewer_count": 120
-      }
-    ],
-    "total_node_viewers": 120
-  }
-}
-```
+- `data`: `organization_id`, `stream`, `viewer_count`, `moq_viewers`, `node_viewers[]`, `total_node_viewers`
+- `stream`: `stream_key_id`, `stream_id`, `name`, `status`
+- `node_viewers[]`: `node_id`, `node_label`, `region`, `viewer_count`, `moq_viewers`
+
+### GET `/public/playback/{org_slug}/{view_key}`
+
+Use `/public/playback/{org_slug}` for a channel. Playback discovery needs no API key and has a separate rate limit from the statistics API in OpenAPI. It can return 429 or, when no endpoint is available, 503 `PLAYBACK_UNAVAILABLE`.
+
+- `data`: `schema`, `source`, `source_epoch`, `b_frames`, `webrtc_eligible`, `video_codec`, `audio_codec`, `estimated_kbps`, `whep_url`, `hls_url`, `monitor_required_v1`, `moq`
 
 ## Main Errors
 
 | HTTP | code                  | Meaning                                                |
 | ---- | --------------------- | ------------------------------------------------------ |
-| 401  | `UNAUTHORIZED`        | No API key was provided                                |
-| 401  | `API_KEY_INVALID`     | The API key is invalid or has been revoked             |
-| 401  | `API_KEY_EXPIRED`     | The API key has expired                                |
+| 401 | `UNAUTHORIZED` | Missing, invalid, revoked or expired key |
+| 403 | `FORBIDDEN` | Organization suspended |
 | 404  | `NOT_FOUND`           | The specified stream was not found in the organization |
-| 429  | `RATE_LIMIT_EXCEEDED` | The rate limit was exceeded (see `Retry-After`)        |
+| 429 | `RATE_LIMITED` | Request quota reached |
 
 ## Related Pages
 

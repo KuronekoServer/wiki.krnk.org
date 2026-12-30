@@ -1,43 +1,35 @@
 ---
 title: "支持的编解码器"
 description: "Nyan Streaming（现行服务器）推流与观看可用的编解码器"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 6
 ---
 
 # 支持的编解码器
 
-Nyan Streaming 运行于自主开发的直播服务器上，视频设计为**不在服务器端转码（重新编码）**。音频标准为 AAC；仅当通过 RTSP 输入的 PCM（s16be）以 RTSP 以外的方式观看时，才转换为 AAC。**必须使用受支持的编解码器推流**。使用不支持的编解码器会导致看不到视频、听不到音频等问题。
+请推送 H.264（AVC）视频。服务器不会重新编码生成其他分辨率。
 
-## 基本编解码器
+## 各协议的音频格式
 
-| 类型 | 支持的编解码器 |
-| --- | --- |
-| 视频 | **H.264 (AVC)** |
-| 音频 | **AAC (MPEG-4 Audio)**、**PCM（s16be）** |
+| 协议 | 推流 | 播放 |
+| --- | --- | --- |
+| RTMP | AAC / PCM (`pcm_s16le`) | AAC |
+| RTSP | AAC / L16 (`pcm_s16be`) | AAC / L16 |
+| SRT (MPEG-TS) | AAC | AAC |
+| WebRTC | WHIP · Opus | WHEP · Opus |
+| HLS | — | AAC |
+| MoQ（测试版） | — | AAC / Opus |
 
-视频标准为 **H.264**，音频标准为 **AAC**。无论推流（RTMP / RTSP / WebRTC）还是观看（HLS / RTSP / RTMP / WebRTC），采用此组合即可正常工作。
+RTSP 输入使用 `pcm_s16be`（L16），RTMP 输入使用 `pcm_s16le`。要收听 PCM，请用 RTSP。HLS、RTMP、SRT 播放使用 AAC，WebRTC（WHEP）使用 Opus。
 
-:::caution
-不支持 **AV1 / VP9 / VP8 / H.265 (HEVC)** 等视频编解码器。请务必在 OBS 等软件的编码器设置中选择 **H.264**。
-:::
+未启用音效时，WHEP 可直接播放 WHIP 的原始 Opus，同时服务器也会生成 AAC。AAC 输入会转为 Opus 供 WHEP 使用。
 
-## 额外支持的音频编解码器
+## 上混
 
-除基本编解码器外，还支持以下音频。
-
-- **PCM（s16be／无压缩，最高音质）** — 只有 **RTSP 推送**支持 PCM（s16be）推流。通过 RTSP 可观看 PCM（s16be）音频，但通过 HLS / RTMP / WebRTC 等 **RTSP 以外的方式观看时，音频会转换为 AAC**。
-- **Opus** — 可通过 **WebRTC（WHIP 推流／WHEP 观看）**使用。
-- **通过 RTSP 观看 PCM（s16be）** — 在 AV Pro / Windows Media Foundation 等无法顺利播放 RTSP AAC 的环境中，可以通过 RTSP 接收 PCM（s16be）音频。
+对立体声输入启用上混后，AAC 输出为 5.1（6 声道），PCM 为 8 声道。WebRTC 播放为立体声。请使用支持多声道的播放器测试。
 
 ## 在 VRChat 中观看
 
-:::caution
-VRChat 仅支持播放以下编解码器。
-
-- 视频：**H.264**
-- 音频：**AAC（MPEG-4 Audio）**、**PCM（s16be，仅限 RTSP 观看）**
-  :::
-
-对于 VRChat，推荐使用延迟最低的 **RTSP** 观看。各播放器设置请参阅[视频播放器设置与检查](/zh-hans/services/streaming-service/nyan-streaming/video-player-settings/)。
+RTSP / RTSPT · H.264 + AAC / L16
+PC 推荐使用 RTSPT，Quest 推荐使用 RTSP。请参阅[视频播放器设置与检查](/zh-hans/services/streaming-service/nyan-streaming/video-player-settings/)。

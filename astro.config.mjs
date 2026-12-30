@@ -337,6 +337,16 @@ export default defineConfig({
                           },
                         },
                         {
+                          slug: "services/streaming-service/nyan-streaming/live-mixer",
+                          label: "ライブミキサー",
+                          translations: {
+                            en: "Live Mixer",
+                            ko: "라이브 믹서",
+                            "zh-CN": "直播调音台",
+                            "zh-TW": "直播調音台",
+                          },
+                        },
+                        {
                           autogenerate: {
                             directory:
                               "services/streaming-service/nyan-streaming/dashboard",

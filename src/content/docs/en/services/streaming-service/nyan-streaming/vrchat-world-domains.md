@@ -1,7 +1,7 @@
 ---
 title: "VRChat World Domain Settings"
 description: "Configure Video Player Allowed Domains and Allow Untrusted URLs for Nyan Streaming playback in Public and Group Public instances"
-lastUpdated: 2026-09-01T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 13
 ---
@@ -32,6 +32,8 @@ The following applies when using a domain that is not on VRChat's default allowl
 
 For Public / Group Public instances, add the host name for the node you use to `Video Player Allowed Domains`.
 
+These are examples. Use the hostname in the actual playback URL, which may differ for your service or node.
+
 | Service | Host | Notes |
 | --- | --- | --- |
 | Nyan Streaming free server | `free.nyst.live` | For the free server; see the tools on the official site. |
@@ -39,7 +41,7 @@ For Public / Group Public instances, add the host name for the node you use to `
 | Nyan Streaming Enterprise node | Custom | Custom configuration; check your agreement or dashboard for the host and conditions. |
 | Nyan Streaming Japan | `stream.jp.nyst.live` | Japan service. Check the official site and Music Reports for eligible works and reporting. |
 
-For VRChat, register the hostname from the playback URL. Check the displayed URL for custom nodes.
+Register the hostname in the actual playback URL. For Free, `rtspt://free.nyst.live/NAME` on PC and `rtsp://free.nyst.live/NAME` on Quest both use `free.nyst.live`.
 
 ## Configuration Decision Flow
 

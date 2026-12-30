@@ -1,7 +1,7 @@
 ---
 title: "Feature Overview & Supported Protocols"
 description: "An overview of Nyan Streaming's supported protocols, codecs, latency, and main features"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 3
 ---
@@ -10,32 +10,31 @@ sidebar:
 **Nyan Streaming Japan does not support stream recording or file uploads.** References to recordings and media on this page describe features available on supported Nyan Streaming plans.
 :::
 
-
 # Feature Overview & Supported Protocols
 
-Nyan Streaming is a video delivery service designed with the goal of **delivering high-quality video with low latency (as low as about 1 second)**. It runs on our in-house developed delivery server and delivers video without server-side **transcoding (re-encoding)**. PCM (s16be) audio received over RTSP is converted to AAC only when viewers use a non-RTSP playback method.
-
-Official site: https://nyst.live/
+[Nyan Streaming](https://nyst.live/) supports international streaming, recording and uploads. [Nyan Streaming Japan](https://jp.nyst.live/) serves Japan. Report covered music by email on the standard service and through the dashboard on Japan. See [Music Reports](/en/services/streaming-service/nyan-streaming/dashboard/music-reports/).
 
 ## Supported Protocols
 
 ### Streaming (Ingest)
 
-| Protocol              | Overview                                                  | Main Use                                                   |
-| --------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
-| **RTMP**              | Compatible with common streaming software such as OBS     | Streaming from OBS / XSplit, etc.                          |
-| **WebRTC (WHIP)**     | The lowest-latency streaming method                       | Browser streaming / streaming that prioritizes low latency |
-| **RTSP (Push)**       | Ingest via RTSP ANNOUNCE/RECORD                           | Advanced streaming                                         |
-| **Browser Streaming** | Stream directly from your camera/screen via the dashboard | Easy browser streaming (WebRTC-based)                      |
+| [Go Live](/en/services/streaming-service/nyan-streaming/streaming-methods/) | H.264 |
+| --- | --- |
+| RTMP | OBS · AAC / PCM (`pcm_s16le`) |
+| WebRTC (WHIP) | Browser Live / OBS · Opus |
+| RTSP | ANNOUNCE / RECORD · AAC / L16 (`pcm_s16be`) |
+| SRT | Caller · MPEG-TS · AAC |
 
 ### Viewing (Playback)
 
-| Protocol          | Overview                                                                                    | Latency Guide                             |
-| ----------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| **RTSP**          | The lowest latency. Recommended for VRChat / AV Pro                                         | About 1 second                            |
-| **WebRTC (WHEP)** | The lowest-latency viewing in a browser                                                     | About 1 second                            |
-| **RTMP**          | For players that support RTMP playback                                                      | About 1–2 seconds                         |
-| **HLS**           | Widely playable in browsers and various players (for browsers, using hls.js is recommended) | A few seconds (somewhat larger by design) |
+| [Watch](/en/services/streaming-service/nyan-streaming/viewing-methods/) | H.264 |
+| --- | --- |
+| RTSP / RTSPT | VRChat · AVPro |
+| WebRTC (WHEP) | Opus |
+| MoQ (Beta) | WebTransport / WebSocket · AAC / Opus |
+| RTMP | AAC |
+| HLS | TS / fMP4 · AAC |
+| SRT | Caller · MPEG-TS · AAC |
 
 :::note
 If you are aiming for the lowest latency, use **RTSP** or **WebRTC (WHEP)**; if you prioritize compatibility, use **HLS**. Due to how it works, HLS has higher latency than the other methods.
@@ -43,18 +42,17 @@ If you are aiming for the lowest latency, use **RTSP** or **WebRTC (WHEP)**; if 
 
 ## Supported Codecs
 
-The supported formats are **H.264** for video and **AAC / PCM (s16be over RTSP)** for audio. Opus is also available over WebRTC. Non-RTSP playback of a PCM (s16be) stream delivers the audio as AAC. **AV1 / VP9 / VP8 / H.265 (HEVC) are not supported.** For details, see the [Supported Codecs List](/en/services/streaming-service/nyan-streaming/codecs/).
+Video stays in H.264. Audio is converted to suit the playback protocol. [Supported codecs](/en/services/streaming-service/nyan-streaming/codecs/)
 
 ## Main Features
 
-- **Low-latency streaming** — RTSP / RTMP / WebRTC achieve low latency of about 1 second (HLS is somewhat larger by design).
+- [Multiview](/en/services/streaming-service/nyan-streaming/dashboard/) — Monitor several streams together.
 - **Recording (Archive)** — Record streams to watch or download later (available depending on your plan and settings).
 - **Restreaming (Relay)** — Simultaneously forward received streams to external RTMP destinations such as YouTube and Twitch.
 - **Program output (Channel / Live Switcher)** — Switch which stream is currently playing on your organization's URL while keeping viewers connected.
 - **Multiple nodes / regions** — Stream and view from multiple servers (nodes), supporting region-based delivery.
-- **Simultaneous multi-node streaming** — Stream the same stream key from multiple servers at the same time.
-- **Audio EQ and reverb** — Apply a server-side equalizer and reverb independently to each stream.
-- **Multitrack streaming (Enhanced Broadcasting)** — Deliver OBS multitrack H.264 as multi-quality HLS (ABR). (Only for organizations approved by the operator.)
+- [Live Mixer](/en/services/streaming-service/nyan-streaming/live-mixer/) — Check and adjust audio levels for each stream.
+- **Enhanced Broadcasting** — Switch HLS quality using the H.264 renditions supplied by OBS.
 - **Dashboard management** — Manage stream keys, viewing URLs, recordings, API keys, IP rules, notifications, teams (organizations), and more from the web.
 - **Public API** — Provides an API to retrieve server status, streaming status, and viewer counts.
 

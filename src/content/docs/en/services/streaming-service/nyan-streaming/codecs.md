@@ -1,43 +1,35 @@
 ---
 title: "Supported Codecs"
 description: "Codecs available for streaming and viewing on Nyan Streaming (current server)"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 6
 ---
 
 # Supported Codecs
 
-Nyan Streaming runs on an in-house developed streaming server and does **not transcode (re-encode) video on the server side**. The supported audio formats are AAC and PCM (s16be). PCM (s16be) received over RTSP is converted to AAC when viewers use a non-RTSP playback method. **You must stream using supported codecs**; unsupported codecs can result in missing video or audio.
+Send H.264 (AVC) video. The server does not re-encode video to create other resolutions.
 
-## Basic Codecs
+## Audio by protocol
 
-| Type  | Supported Codecs                         |
-| ----- | ---------------------------------------- |
-| Video | **H.264 (AVC)**                          |
-| Audio | **AAC (MPEG-4 Audio)**, **PCM (s16be)** |
+| Protocol | Input | Playback |
+| --- | --- | --- |
+| RTMP | AAC / PCM (`pcm_s16le`) | AAC |
+| RTSP | AAC / L16 (`pcm_s16be`) | AAC / L16 |
+| SRT (MPEG-TS) | AAC | AAC |
+| WebRTC | WHIP · Opus | WHEP · Opus |
+| HLS | — | AAC |
+| MoQ (Beta) | — | AAC / Opus |
 
-The standard is **H.264** for video and **AAC** for audio. This combination is guaranteed to work over any route, whether streaming (RTMP / RTSP / WebRTC) or viewing (HLS / RTSP / RTMP / WebRTC).
+Use `pcm_s16be` (L16) for RTSP input and `pcm_s16le` for RTMP input. Use RTSP to listen in PCM. HLS, RTMP and SRT playback use AAC. WebRTC (WHEP) uses Opus.
 
-:::caution
-Video codecs such as **AV1 / VP9 / VP8 / H.265 (HEVC)** are not supported. In encoder settings such as OBS, always select **H.264**.
-:::
+Without effects, WHEP can use the original WHIP Opus audio. The server also converts it to AAC for other players. AAC input is converted to Opus for WHEP.
 
-## Additional Supported Audio Codecs
+## Upmixing
 
-The following audio formats are supported in addition to the basic codecs.
-
-- **PCM (s16be / uncompressed, highest audio quality)** — PCM (s16be) ingest is available **only through RTSP push**. RTSP playback can deliver PCM (s16be), while **non-RTSP playback methods such as HLS, RTMP, and WebRTC deliver the audio as AAC**.
-- **Opus** — Available for **WebRTC (WHIP streaming / WHEP viewing)**.
-- **RTSP playback with PCM (s16be)** — Environments such as AV Pro / Windows Media Foundation that cannot properly play AAC over RTSP can receive RTSP audio as PCM (s16be).
+When upmixing stereo input, AAC output is 5.1 (6 channels) and PCM output is 8 channels. WebRTC playback is stereo. Test with a multichannel player.
 
 ## About Viewing in VRChat
 
-:::caution
-VRChat only supports playback of the following codecs.
-
-- Video: **H.264**
-- Audio: **AAC (MPEG-4 Audio)**, **PCM (s16be, RTSP playback only)**
-  :::
-
-For VRChat, we recommend viewing over **RTSP**, which has the lowest latency. For per-player settings, see [Configuring/Checking the Video Player](/en/services/streaming-service/nyan-streaming/video-player-settings/).
+RTSP / RTSPT · H.264 + AAC / L16
+Use RTSPT on PC and RTSP on Quest. See [Video Player Settings](/en/services/streaming-service/nyan-streaming/video-player-settings/).

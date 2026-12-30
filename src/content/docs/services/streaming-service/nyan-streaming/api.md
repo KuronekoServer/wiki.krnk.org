@@ -1,7 +1,7 @@
 ---
 title: "公開 API"
 description: "Nyan Streaming の公開 API（サーバー稼働状況・配信状況・視聴者数の取得）の仕様と使い方"
-lastUpdated: 2026-07-16T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 10
 ---
@@ -10,13 +10,14 @@ sidebar:
 
 Nyan Streaming は、**サーバーの稼働状況**や**組織の配信状況・視聴者数**を取得できる読み取り専用の公開 API を提供しています。自作サイトへのライブ表示、視聴者数の外部集計、監視ツールとの連携などにご利用いただけます。
 
-- **ベース URL**: `https://api.nyst.live/api/v1`
-- レスポンスはすべて JSON です。
-- 現在の公開 API は**読み取り専用**です（配信状態・視聴者数の取得）。
+- Nyan Streaming: `https://api.nyst.live/api/v1`
+- Nyan Streaming Japan: `https://api.jp.nyst.live/api/v1`
+
+以下のパスはこのベース URL に続けます。すべて読み取り専用の GET です。
 
 ## 認証
 
-`/status`・`/viewers` は **API キー**が必要です。ダッシュボードの [設定 › API キー](https://nyst.live/settings/api-keys) で発行し、`Authorization` ヘッダーに Bearer トークンとして送ります。
+`/status` と `/viewers/{streamkey}` は利用するサービスの **設定 → APIキー** で発行したキーを使います。
 
 ```
 Authorization: Bearer <YOUR_API_KEY>
@@ -25,7 +26,7 @@ Authorization: Bearer <YOUR_API_KEY>
 - API キーは `nyst_live_` から始まる文字列です。
 - 発行時のみキーが表示されます。**その場でコピー**してください（再表示されません）。
 - キーには任意で**有効期限**を設定できます。不要になったキーはダッシュボードから**失効**できます。
-- `/health` と `/openapi.json` は**認証不要**です。
+- GET `/health` · `/openapi.json` · `/servers/map.svg` — 認証不要
 
 :::caution
 API キーは機密情報です。公開リポジトリやクライアントサイドのコードに直接埋め込まないでください。漏れた場合はダッシュボードから失効し、新しいキーを発行してください。
@@ -33,11 +34,13 @@ API キーは機密情報です。公開リポジトリやクライアントサ�
 
 ## レート制限
 
-`/status`・`/viewers` は、**組織全体で 1 時間あたり既定 100 リクエスト**までです（管理者が緩和可能）。
+`/status` と `/viewers/{streamkey}` は組織の全 API キーで **毎時 100 回**の既定枠を共有します。毎正時にリセットされます。成功時のヘッダーを保存してください。
 
-- 各レスポンスに `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` ヘッダーが付き、残量を確認できます。
-- 上限を超えると `429`（`Retry-After` ヘッダー付き）を返します。
-- `/health` はレート制限の対象外です。
+- `X-RateLimit-Limit` — 上限
+- `X-RateLimit-Remaining` — 残り回数
+- `X-RateLimit-Reset` — 次のリセット時刻（Unix 秒）
+
+429 の場合は `Retry-After` がないこともあります。次のリセットまで待ちます。
 
 ## OpenAPI 仕様
 
@@ -49,24 +52,14 @@ https://api.nyst.live/api/v1/openapi.json
 
 ## レスポンス形式
 
-成功時:
+`/openapi.json` は仕様書、`/servers/map.svg` はリージョン地図（`image/svg+xml`）を直接返します。その他の JSON 応答の例です。
 
 ```json
-{
-  "success": true,
-  "data": { ... },
-  "request_id": "req_…"
-}
+{"success":true,"data":{"all_servers_online":false,"online_servers":0,"offline_servers":0,"total_servers":0,"servers":[]},"request_id":"…"}
 ```
 
-失敗時:
-
 ```json
-{
-  "success": false,
-  "error": { "code": "…", "message": "…" },
-  "request_id": "req_…"
-}
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Invalid API key"},"request_id":"…"}
 ```
 
 ## エンドポイント
@@ -79,26 +72,7 @@ https://api.nyst.live/api/v1/openapi.json
 curl https://api.nyst.live/api/v1/health
 ```
 
-```json
-{
-  "success": true,
-  "data": {
-    "all_servers_online": true,
-    "online_servers": 1,
-    "offline_servers": 0,
-    "total_servers": 1,
-    "servers": [
-      {
-        "id": "node-1",
-        "label": "tokyo-1",
-        "region": "ap-northeast-1",
-        "status": "active",
-        "online": true
-      }
-    ]
-  }
-}
-```
+`servers[]` の各要素には `id`, `label`, `region`, `status`, `last_heartbeat`, `online` が含まれます。
 
 ### GET /status — 組織の全ストリーム視聴者数（要 API キー）
 
@@ -109,69 +83,38 @@ curl https://api.nyst.live/api/v1/status \
   -H "Authorization: Bearer $NYST_API_KEY"
 ```
 
-```json
-{
-  "success": true,
-  "data": {
-    "organization_id": "org_…",
-    "total_streams": 2,
-    "total_viewers": 134,
-    "streams": [
-      {
-        "stream_key_id": "…",
-        "stream_id": "…",
-        "name": "Main",
-        "status": "active",
-        "viewer_count": 120
-      }
-    ]
-  }
-}
-```
+- `data`: `organization_id`, `total_streams`, `total_viewers`, `moq_viewers`, `streams[]`
+- `streams[]`: `stream_key_id`, `stream_id`, `name`, `status`, `viewer_count`, `moq_viewers`
 
-### GET /viewers/&#123;streamkey&#125; — 指定ストリームの視聴者数（要 API キー）
+`status` はキーの状態です。`total_streams` には配信中でないキーも含まれます。`moq_viewers` は視聴者数の内数です。
 
-指定したストリーム（`stream_id` または stream key の id）の視聴者数を、**ノード別の内訳付き**で返します。
+### GET `/viewers/{streamkey}`
+
+同じ組織の `stream_id` または `stream_key_id` を指定します。配信用シークレットを URL に入れないでください。
 
 ```bash
 curl https://api.nyst.live/api/v1/viewers/STREAM_ID \
   -H "Authorization: Bearer $NYST_API_KEY"
 ```
 
-```json
-{
-  "success": true,
-  "data": {
-    "organization_id": "org_…",
-    "stream": {
-      "stream_key_id": "…",
-      "stream_id": "…",
-      "name": "Main",
-      "status": "active"
-    },
-    "viewer_count": 120,
-    "node_viewers": [
-      {
-        "node_id": "node-1",
-        "label": "tokyo-1",
-        "region": "ap-northeast-1",
-        "viewer_count": 120
-      }
-    ],
-    "total_node_viewers": 120
-  }
-}
-```
+- `data`: `organization_id`, `stream`, `viewer_count`, `moq_viewers`, `node_viewers[]`, `total_node_viewers`
+- `stream`: `stream_key_id`, `stream_id`, `name`, `status`
+- `node_viewers[]`: `node_id`, `node_label`, `region`, `viewer_count`, `moq_viewers`
+
+### GET `/public/playback/{org_slug}/{view_key}`
+
+チャンネルは `/public/playback/{org_slug}` です。認証不要で、視聴情報を取得します。OpenAPI 掲載の集計 API とは別の制限があり、429 または接続先がない場合は 503 `PLAYBACK_UNAVAILABLE` を返します。
+
+- `data`: `schema`, `source`, `source_epoch`, `b_frames`, `webrtc_eligible`, `video_codec`, `audio_codec`, `estimated_kbps`, `whep_url`, `hls_url`, `monitor_required_v1`, `moq`
 
 ## 主なエラー
 
 | HTTP | code                  | 内容                                     |
 | ---- | --------------------- | ---------------------------------------- |
-| 401  | `UNAUTHORIZED`        | API キーが指定されていない               |
-| 401  | `API_KEY_INVALID`     | API キーが無効または失効している         |
-| 401  | `API_KEY_EXPIRED`     | API キーの有効期限切れ                   |
+| 401 | `UNAUTHORIZED` | キーなし・無効・失効・期限切れ |
+| 403 | `FORBIDDEN` | 組織の利用停止 |
 | 404  | `NOT_FOUND`           | 指定したストリームが組織内に見つからない |
-| 429  | `RATE_LIMIT_EXCEEDED` | レート上限の超過（`Retry-After` を参照） |
+| 429 | `RATE_LIMITED` | リクエスト上限超過 |
 
 ## 関連ページ
 

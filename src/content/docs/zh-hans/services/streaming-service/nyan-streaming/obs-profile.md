@@ -1,6 +1,6 @@
 ---
 title: "低延迟 OBS 配置文件"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 11
 ---
@@ -9,29 +9,30 @@ sidebar:
 
 ## 概述
 
-本配置文件在 **れもん果汁**和**きょう**两位的指导下制作。
-基于 https://lemonkaju.booth.pm/items/7497730 的配置文件进行了修改和再分发。
+本配置文件在 **Lemon Kaju**和**Kyou**两位的指导下制作。
+基于 [BOOTH](https://lemonkaju.booth.pm/items/7497730) 的配置文件进行了修改和再分发。
 以下说明适用于 Windows，敬请知悉。
 
 ## 安装准备
 
-请事先安装以下软件。
-🔷OBS：https://obsproject.com/download
-🔷iTunes：https://www.apple.com/itunes/download/win64
+在 Windows 上使用 OBS。选择 CoreAudio AAC 配置文件时，请同时查看 iTunes 下载说明。
+
+- [OBS Studio](https://obsproject.com/download)
+- [iTunes](https://www.apple.com/itunes/download/win64)
 
 ## 配置文件
 
-> 实际使用时，请从 Nyan Streaming 的工具中确认自己的地址后再推流。
+使用 WebRTC 观看时，在 OBS 中选择 H.264，设置 **B 帧为 0、关键帧间隔为 1 秒**。视频可先用 1,000–1,500 kbps，包含音频的总输入码率须在上限以内。
 
 ### CoreAudio AAC
 
 - Nvidia：[下载 CoreAudio AAC Nvidia 配置文件](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_nvidia_coreaudio_aac.zip)
 - Radeon：[下载 CoreAudio AAC Radeon 配置文件](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_radeon_coreaudio_aac.zip)
 
-### PCM（s16be，最高音质）
+### PCM
 
-:::caution
-只有 **RTSP** 支持通过 PCM（s16be）推流和观看。通过 HLS / RTMP / WebRTC 等 RTSP 以外的方式观看时，音频会转换为 AAC。
+:::note
+RTSP 输入使用 `pcm_s16be`（L16），RTMP 输入使用 `pcm_s16le`。要收听 PCM，请用 RTSP。HLS、RTMP、SRT 播放使用 AAC，WebRTC（WHEP）使用 Opus。
 :::
 
 - Nvidia：[下载 PCM（s16be）Nvidia 配置文件](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_nvidia_lpcm.zip)

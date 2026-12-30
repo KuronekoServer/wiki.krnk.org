@@ -1,7 +1,7 @@
 ---
 title: "觀看方式（播放）"
-description: "透過 HLS、RTSP、RTMP 和 WebRTC (WHEP) 觀看的方法及觀看 URL 格式"
-lastUpdated: 2026-06-26T00:00:00.000Z
+description: "HLS / RTSP / RTSPT / RTMP / WebRTC (WHEP) / SRT / MoQ（測試版）"
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 5
 ---
@@ -10,52 +10,75 @@ sidebar:
 Nyan Streaming 免費伺服器 `free.nyst.live` 無須註冊控制台即可使用。Nyan Streaming 使用 [dash.nyst.live](https://dash.nyst.live/)，Nyan Streaming Japan 使用 [dash.jp.nyst.live](https://dash.jp.nyst.live/)。請確認適用於所用服務和合約的串流與觀看 URL。
 :::
 
-
 # 觀看方式（播放）
 
-可透過 **HLS / RTSP / RTMP / WebRTC (WHEP)** 觀看直播。請根據用途選擇：重視低延遲時使用 **RTSP / WebRTC**，重視兼容性時使用 **HLS**。
+在 **推流金鑰** 開啟金鑰，選取 **直播準備 → 其他地區和協定**，前往 **串流伺服器**。以下為預設連接埠範例。請將 `HOST` 換成對應協定的位址，以畫面顯示的 URL 為準。
 
 ## 查看觀看 URL
 
-觀看 URL 可從[控制台](https://dash.nyst.live/)的串流金鑰詳情中查看。URL 由“**組織 slug**”和“**觀看金鑰（view key）**”構成，每個伺服器（節點）都有對應的地址。
+`ORG` 是組織短名稱，`VIEW` 是觀看金鑰。免註冊的 Free 伺服器只使用直播名稱。
 
 :::note
-**觀看金鑰**與串流金鑰（機密值）不同。分享觀看 URL 不會導致推流被他人接管。重新生成觀看金鑰後，之前的觀看 URL 將失效。
+只分享觀看 URL。重新產生推流金鑰不會變更觀看金鑰。
 :::
 
 ## HLS
 
-這是可在瀏覽器和多種播放器中廣泛播放的方式。由於協議特性，延遲稍大（數秒左右）。
+- HTTPS (443) · TS: `https://HOST/ORG/VIEW/index.m3u8`
+- fMP4: `https://HOST/ORG/VIEW/index.fmp4.m3u8`
+- Free: `https://free.nyst.live/NAME/index.m3u8`
 
-- **URL（TS／標準）**：`https://<伺服器位址>/<組織 slug>/<觀看金鑰>/index.m3u8`
-  - Safari / VLC 等可直接播放。其他瀏覽器中推薦使用 **hls.js**。
-- **URL（fMP4）**：`https://<伺服器位址>/<組織 slug>/<觀看金鑰>/index.fmp4.m3u8`
-  - fMP4 可透過瀏覽器標準功能（MSE）播放。
+使用 Safari、VLC 或支援 hls.js 的播放器開啟。多畫質自動切換使用 `master.m3u8` 或 `master.fmp4.m3u8`。
 
-## RTSP（最低延遲，推薦用於 VRChat）
+### 固定畫質
 
-可用最低延遲（約 1 秒）觀看。推薦用於 VRChat 或 AV Pro 系列影片播放器。
+控制面板不顯示固定畫質 URL。以 720p 為例，替換末尾檔名即可。
 
-- **URL**：`rtsp://<伺服器位址>/<組織 slug>/<觀看金鑰>`
-- **TCP（RTSPT）**：根據網路環境，也可以使用 TCP 交錯傳輸（RTSPT）觀看。
-- **音訊**：支援 **AAC** 和 **PCM（s16be）**。在 AV Pro / Windows Media Foundation 等無法播放 RTSP AAC 的環境中，可用 PCM（s16be）觀看。
-- 各播放器的低延遲設定請參閱[影片播放器設定與檢查](/zh-hant/services/streaming-service/nyan-streaming/video-player-settings/)。
+- `https://HOST/ORG/VIEW/720p.m3u8`
+- `https://HOST/ORG/VIEW/720p.fmp4.m3u8`
 
-## RTMP
+直播必須提供指定高度的影片。單一畫質僅支援原始高度。缺少該畫質或中繼節點回傳 404 時，請改用一般 URL。
 
-可透過支援 RTMP 播放的播放器觀看（約 1～2 秒）。
+## RTSP / RTSPT (554)
 
-- **URL**：`rtmp://<伺服器位址>/<組織 slug>/<觀看金鑰>`
+- `rtsp://HOST/ORG/VIEW`
+- TCP: `rtspt://HOST/ORG/VIEW`
+- Free · PC: `rtspt://free.nyst.live/NAME`
+- Free · Quest: `rtsp://free.nyst.live/NAME`
 
-## WebRTC（WHEP）
+[VRChat · AVPro](/zh-hant/services/streaming-service/nyan-streaming/video-player-settings/) · [Video Player Allowed Domains](/zh-hant/services/streaming-service/nyan-streaming/vrchat-world-domains/)
 
-這是瀏覽器中延遲最低（約 1 秒）的觀看方式。請使用控制台顯示的 WHEP URL（HTTPS，預設端口 8443）。音訊支援 **Opus**。
+## RTMP (1935/TCP)
 
-## 觀看節目播出（頻道）
+`rtmp://HOST/ORG/VIEW`
 
-組織使用“節目播出（頻道）”時，透過**不含觀看金鑰的組織 URL**觀看，即使推流方切換金鑰，也會保持連線，僅替換內容（直播切換器）。
+## SRT (9000/UDP)
 
-- **URL（HLS 示例）**：`https://<伺服器位址>/<組織 slug>/index.m3u8`
+`srt://HOST:9000?mode=caller&transtype=live&streamid=read:ORG/VIEW`
+
+將觀看 URL 貼到 SRT 播放器。`read:` 後是組織短名稱和觀看金鑰。
+
+## WebRTC (WHEP) / MoQ（測試版）
+
+- WHEP: `https://HOST:8443/whep/ORG/VIEW`
+- Free: `https://free.nyst.live:8443/?name=NAME`
+
+在金鑰詳細資料的 **觀看** 中選擇 WebRTC、HLS 或 **MoQ（測試版）**。MoQ 需要瀏覽器和節點支援。無法播放時請切換到 WebRTC 或 HLS。
+
+## 直播觀看
+
+- Nyan Streaming: `https://dash.nyst.live/watch/ORG/VIEW`
+- Nyan Streaming Japan: `https://dash.jp.nyst.live/watch/ORG/VIEW`
+
+觀眾可在瀏覽器開啟這些頁面。頻道請省略 `/VIEW`。可用 `?protocol=auto`、`?protocol=webrtc`、`?protocol=moq` 或 `?protocol=hls` 選擇播放方式。
+
+MoQ 使用 WebTransport（預設 UDP 443）或 WebSocket（HTTPS 443）。
+
+## 頻道
+
+頻道播放省略觀看金鑰。切換直播來源時 URL 不變。
+
+`https://HOST/ORG/index.m3u8`
 
 ## 相關頁面
 

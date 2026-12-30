@@ -1,7 +1,7 @@
 ---
 title: "方案、限制與政策"
 description: "方案的基本規則、推流與觀看限制以及使用政策概述"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 7
 ---
@@ -10,68 +10,78 @@ sidebar:
 **Nyan Streaming Japan 不支援直播錄製和檔案上傳功能。** 本頁關於錄製和媒體的說明適用於支援這些功能的 Nyan Streaming 服務。
 :::
 
-
 # 方案、限制與政策
 
 ## 方案
 
-Nyan Streaming 的方案按**組織（團隊）**訂閱。不同方案主要影響以下項目的上限。
+費用、金鑰數、同時觀看人數和輸入位元率按組織計算。多路直播的觀看人數和位元率合併計算。轉推目標數按金鑰計算，保留期指分析資料。
 
-- **串流金鑰數量**（可同時持有的串流金鑰數）
-- **同時觀看人數**（整個組織的合計）
-- **輸入位元率**（整個組織的合計上限）
-- **儲存容量**（錄製和上傳媒體的儲存容量）
-- **可用功能與伺服器（節點）**
+| 方案 | 月費 JPY | 金鑰 | 同時觀看 | kbps | 儲存空間 GB | 轉推目標 | 分析 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Free | 0 | 1 | 20 | 2,000 | 0 | 0 | 6 h |
+| Standard | 660 | 3 | 100 | 4,000 | 10 | 1 | 30 d |
+| Pro | 1,320 | 6 | 200 | 8,000 | 20 | 3 | 180 d |
+| Enterprise | ※ | ※ | ※ | ※ | ※ | ※ | 365 d |
 
-方案和附加項目因服務而異。請查看 [Nyan Streaming](https://nyst.live/) 或 [Nyan Streaming Japan](https://jp.nyst.live/) 的價格說明及對應控制台的方案頁面。
+※ Enterprise 價格和限額依合約而定。h 表示小時，d 表示天。
 
-:::note
-各方案的具體數值和價格可能變更。最新內容請查看官方網站 https://nyst.live/ 及控制台的方案頁面。如需企業使用，請提前聯繫我們。
-:::
+- [Nyan Streaming](https://nyst.live/pricing/) 支援 JPY、USD、EUR、KRW 和 TWD。組織的結算幣別確定後無法變更。錄影和上傳檔案共用儲存空間。
+- [Nyan Streaming Japan](https://jp.nyst.live/pricing/) 列出 Standard、Pro 和 Enterprise，僅使用 JPY。儲存空間欄不適用。
+
+### 方案與加購項目
+
+1. 擁有者或副主持人開啟 **設定 → 帳單 → 方案與加購項目**。
+2. Standard 和 Pro 可在 **加購位元率（Standard 以上）** 中選擇數量。每增加 **500 kbps 每月 550 JPY**，無須審核。
+3. 按下 **套用變更**，核對金額並確認付款。尚未登記卡片時請選擇 **登記卡片並繼續**。沒有帳單頁面或使用 Enterprise 時請[聯絡我們](https://krnk.org/contact/)。
+
+### Nyan Streaming 各幣別月費
+
+| 月費 | JPY | USD | EUR | KRW | TWD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | 660 | 4.50 | 4.00 | 6,500 | 150 |
+| Pro | 1,320 | 9.00 | 8.00 | 13,000 | 300 |
+| +500 kbps | 550 | 3.75 | 3.30 | 5,400 | 125 |
+| Pro · +1 個金鑰 | 330 | 2.25 | 2.00 | 3,250 | 75 |
+| Standard / Pro · +5 GB | 330 | 2.25 | 2.00 | 3,250 | 75 |
+| +50 觀眾 (Pro) | 550 | 3.75 | 3.30 | 5,400 | 125 |
 
 ## 推流與觀看的主要限制
 
-### 連續直播時長上限（24 小時）
+### 連續直播 24 小時
 
-在啟用了 24 小時限制的節點上，一個 publish 會話連續達到 **24 小時**時，該直播會自動斷開，且**組織的全部串流金鑰會被封鎖 1 天**。重新連線後，連續時長會按新會話重新計算。
+在啟用時長限制的一般節點上，連續直播 24 小時後會中斷推流，**組織的所有金鑰**停用 3 小時後自動恢復。
 
-錄製和直播時長等條件取決於服務、方案和合約。請查看控制台或詢問營運方。
+連續直播 18 小時會觸發預警。收到通知後請確認結束時間，停止直播並至少休息 3 小時再開播。
 
-### 支援錄製的節點
+### 輸入位元率超限
 
-錄製可用性取決於服務、方案和合約。使用前請查看控制台或詢問營運方。
+組織總位元率超限期間，連續推流滿 10 分鐘的金鑰會受限。系統從其中最晚開播的直播開始逐一中斷，直到總位元率回到上限以內。每個被停用的金鑰暫停 1 小時，計 1 次。最近 30 天內累計 3 次，整個組織暫停推流 24 小時。兩種限制均自動解除。
 
-### 超過位元率上限
+### free.nyst.live
 
-整個組織的輸入位元率合計持續超過方案上限 **10 分鐘以上**時，會從最新開始的直播起依次斷開，直到合計降至上限以內。被斷開的串流金鑰在 **1 小時**內無法再次推流。如需提高上限，可從控制台**申請增加位元率**（需要管理員批准）。
-
-### 可觀看地區
-
-根據方案或伺服器（節點）設定，**可觀看地區可能僅限日本國內**。是否支援全球直播取決於方案，詳情請查看方案頁面或聯繫我們。
-
-### 編解碼器限制
-
-伺服器端不會重新編碼影片，因此必須使用 **H.264（影片）／AAC 或 PCM（s16be）（音訊）**等受支援的編解碼器推流。透過 RTSP 推送 PCM（s16be）音訊，並以 RTSP 以外的方式觀看時，音訊會轉換為 AAC。詳情請參閱[支援的編解碼器](/zh-hant/services/streaming-service/nyan-streaming/codecs/)。
+免註冊免費伺服器也用於螢幕分享，輸入上限為 **3,000 kbps**。連續超限 10 分鐘會停用該直播名稱 1 小時，連續直播 24 小時則停用 3 小時。兩者均自動解除。控制面板中的 Free 方案上限為 **2,000 kbps**。
 
 ## 受限期間向觀眾顯示的畫面
 
-直播受限時，會向觀眾顯示與限制原因對應的警告畫面，替代正常直播內容。可自動解除的限制會在控制台顯示預計解除時間。
-
-:::note
-組織的預設語言為日語時使用日語版本，其他語言則使用英語版本。可在控制台的**設定 → 常規 → 預設語言**中更改語言。
-:::
+一般節點可能顯示相應的限制警告。請在金鑰清單查看解除時間。
 
 ### 直播超過 24 小時
 
 ![連續直播超過 24 小時的限制畫面](https://cdn.krnk.org/kuronekoserver/nyst/warning/24h-jp.png)
 
+[EN](https://cdn.krnk.org/kuronekoserver/nyst/warning/24h-en.png)
+
 ### 超過位元率上限
 
 ![超過輸入位元率上限的限制畫面](https://cdn.krnk.org/kuronekoserver/nyst/warning/bitrate-jp.png)
 
+[EN](https://cdn.krnk.org/kuronekoserver/nyst/warning/bitrate-en.png)
+
 ### 其他違反服務條款的行為
 
-![違反服務條款的限制畫面](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-jp.png?t=1787304185303)
+![違反服務條款的限制畫面](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-jp.png)
+
+[EN](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-en.png)
 
 各類限制的解除步驟請參閱[故障排除](/zh-hant/services/streaming-service/nyan-streaming/troubleshooting/)。
 
@@ -79,24 +89,13 @@ Nyan Streaming 的方案按**組織（團隊）**訂閱。不同方案主要影�
 
 ### 服務條款
 
-管理員確認存在違反 [Nyan Streaming 服務條款](https://krnk.org/terms/nyan-streaming)的行為時，會停止或封鎖相關組織或使用者的直播。此類封鎖不會自動解除。如需申請解除審覈，請[聯繫我們](https://krnk.org/contact/)。如發現違反條款的行為，請立即向 **abuse@krnk.org** 舉報。
+違反條款可能停用指定金鑰、組織的全部金鑰，或相關使用者擁有之組織的全部金鑰。不會自動解除。請核對通知中的條款，改善違規情形後[聯絡我們](https://krnk.org/contact/)。
 
-### 音樂使用申請
+[Nyan Streaming](https://nyst.live/terms/) / [Nyan Streaming Japan](https://jp.nyst.live/terms/) · abuse@krnk.org
 
-在直播中使用 JASRAC / NexTone 管理的音樂作品等時，請透過控制台的**音樂使用申請**表單提交申請。
+### 音樂使用報告
 
-## 控制台中的操作
-
-- 建立、重新生成和刪除串流金鑰，查看觀看 URL
-- 在可用時管理和下載錄製封存
-- 設定轉推（外部 RTMP 目標）
-- 切換節目播出（頻道）
-- 建立 API 金鑰（使用公開 API）
-- 設定推流來源 IP 訪問規則
-- 設定通知（應用內通知 / Webhook / 郵件）
-- 管理團隊（組織）、成員和帳單
-
-各項操作的詳細步驟請參閱[控制台使用指南](/zh-hant/services/streaming-service/nyan-streaming/dashboard/)。
+兩項服務的適用歌曲與回報方式不同。請參閱[音樂使用報告](/zh-hant/services/streaming-service/nyan-streaming/dashboard/music-reports/)。
 
 ## 相關頁面
 

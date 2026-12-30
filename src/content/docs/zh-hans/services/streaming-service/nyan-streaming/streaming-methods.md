@@ -1,7 +1,7 @@
 ---
 title: "推流方式（接入）"
-description: "RTMP、WebRTC (WHIP)、RTSP 和浏览器推流的方法，以及推流地址的查看方法"
-lastUpdated: 2026-08-22T00:00:00.000Z
+description: "RTMP / RTSP / WHIP / SRT (MPEG-TS) · OBS · 浏览器推流"
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 4
 ---
@@ -10,61 +10,61 @@ sidebar:
 Nyan Streaming 免费服务器 `free.nyst.live` 无需注册控制台即可使用。Nyan Streaming 使用 [dash.nyst.live](https://dash.nyst.live/)，Nyan Streaming Japan 使用 [dash.jp.nyst.live](https://dash.jp.nyst.live/)。请确认适用于所用服务和合同的推流与观看 URL。
 :::
 
-
 # 推流方式（接入）
 
-可通过 **RTMP / WebRTC (WHIP) / RTSP 推送／浏览器推流**向 Nyan Streaming 发送视频。视频支持 **H.264**，音频支持 **AAC / PCM（s16be）**（PCM（s16be）可通过 RTSP 使用，Opus 可通过 WebRTC 使用）。服务器端不会重新编码视频，因此使用不支持的编解码器时无法显示直播画面。通过 RTSP 以外的方式观看 PCM（s16be）直播时，音频会转换为 AAC。
+使用 WebRTC 观看时，在 OBS 中选择 H.264，设置 **B 帧为 0、关键帧间隔为 1 秒**。视频可先用 1,000–1,500 kbps，包含音频的总输入码率须在上限以内。
 
 ## 查看推流地址和推流密钥
 
-用于推流的**服务器地址**和**推流密钥**可从[控制台](https://dash.nyst.live/)的推流密钥页面查看。选择服务器（节点）或区域后，会显示对应的推流／观看地址。
+在 **推流密钥** 中打开密钥，选择 **直播准备 → 其他地区和协议**，跳到 **流媒体服务器**。以下为默认端口示例。将 `HOST` 替换为对应协议的地址，以界面显示的 URL 为准。
 
-服务和连接地址请参阅[选择服务和节点](../nodes/)。
+服务和连接地址请参阅[选择服务和节点](/zh-hans/services/streaming-service/nyan-streaming/nodes/)。
 
 :::caution
-推流密钥（推流机密值）被他人获知后，可能被用于未经许可的推流。请勿与第三方分享。如发生泄露，请从控制台重新生成密钥。
+请勿分享推流密钥。如有泄露，请重新生成并更新推流软件设置。
 :::
 
 ## RTMP（OBS 等）
 
 支持从 OBS Studio 等常见直播软件推流。
 
-- **推流目标 URL**：`rtmp://<服务器地址>/<组织 slug>/`（默认端口 **1935**）
-- **推流密钥**：在控制台中创建的推流密钥／令牌
-- **推荐设置**：视频 H.264，音频 AAC
+- OBS → RTMP (`1935/TCP`) → `rtmp://HOST/live`
+- H.264 + AAC / `pcm_s16le`
+
+`live` 是应用名示例。在 OBS 的串流密钥栏单独粘贴推流密钥。免注册的 [Free 工具](https://nyst.live/tools/) 使用 `rtmp://free.nyst.live/live` 和直播名称。
 
 我们提供可简便地为 OBS 设置低延迟的配置文件。请使用[低延迟 OBS 配置文件](/zh-hans/services/streaming-service/nyan-streaming/obs-profile/)。
 
 ## WebRTC（WHIP）
 
-这是延迟最低的推流方式，可用于从浏览器或支持 WHIP 的编码器推流。
-
-- **推流目标**：控制台中显示的 WHIP URL（HTTPS，默认端口 **8443**）
-- **视频**：H.264 / **音频**：Opus
-- 需要 HTTPS 环境。
+在 OBS 中选择 WHIP，服务器填 `https://HOST:8443/whip`，Bearer 令牌填推流密钥。使用 H.264 视频和 Opus 音频。
 
 ## 浏览器推流
 
-可从控制台的“浏览器推流”直接使用摄像头或屏幕共享进行直播（基于 WebRTC）。无需准备直播软件，操作方便。请使用 HTTPS 环境中的浏览器（Chrome / Edge / Firefox 等）。
+在 **开始直播 → 浏览器推流** 选择摄像头或共享屏幕及麦克风，并在浏览器中授权。
+
+使用 Free 浏览器推流时，请在[工具](https://nyst.live/tools/)中设置直播名称并打开 `https://free.nyst.live:8443/?name=NAME`。
 
 ## RTSP（推送）
 
 可从监控摄像头或部分设备通过 RTSP 推送（ANNOUNCE → RECORD）直接推流。
 
-- **推流目标 URL**：`rtsp://<服务器地址>:554/<组织 slug>/...`（默认端口 **554**）
-- **视频**：H.264 / **音频**：AAC / PCM（s16be）
+- `rtsp://HOST:554/SECRET`
+- H.264 + AAC / `pcm_s16be` (L16)
 
-:::caution[PCM（s16be）推流与观看]
-只有 **RTSP 推送**支持 PCM（s16be）推流。通过 RTSP 可观看 PCM（s16be）音频，但通过 HLS / RTMP / WebRTC 等 **RTSP 以外的方式观看时，音频会转换为 AAC**。
-:::
+## SRT (MPEG-TS)
 
-:::caution[互联网服务提供商的 RTSP 通信限制]
-部分互联网服务提供商（ISP）会限制端口 554 或 RTSP 通信，可能导致无法开始 RTSP 推流。在这种情况下，**原因是服务提供商的通信限制，并非 Nyan Streaming 故障**。请咨询您的服务提供商或使用其他网络。无法使用 RTSP 时，可改用 AAC 音频，通过 RTMP 或 WebRTC 推流。
+在 SRT 推流软件中选择 Caller，复制完整推流 URL。默认使用 UDP 9000、H.264 视频和 AAC 音频。
+
+`srt://HOST:9000?mode=caller&transtype=live&latency=120&streamid=%23%21%3A%3Ar%3DSECRET%2Cm%3Dpublish`
+
+:::caution
+`SECRET` 表示推流密钥。RTSP 和 SRT 推流 URL 包含密钥，请勿分享给观众。
 :::
 
 ## 多轨推流（Enhanced Broadcasting）
 
-使用 OBS 的 Enhanced Broadcasting（多轨）时，可将多个画质的 **H.264** 轨道作为一路直播发送。服务器将其分发为多画质 HLS（ABR）。各画质版本由推流端（OBS）的编码器生成，服务器端不进行重新编码。
+多轨直播由 OBS 编码并发送多种画质的 H.264 视频，供 HLS 自动切换画质（ABR）。
 
 ## 常见注意事项
 

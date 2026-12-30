@@ -1,8 +1,7 @@
 ---
 title: "Streaming Services"
-lastUpdated: 2026-01-23T11:06:03.870Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 ---
 
-
 ## Streaming Services
-- [Nyan Streaming](/en/services/streaming-service/nyan-streaming/)
+- [Nyan Streaming / Nyan Streaming Japan](/en/services/streaming-service/nyan-streaming/)

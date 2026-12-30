@@ -1,6 +1,6 @@
 ---
 title: "저지연 OBS 프로파일"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 11
 ---
@@ -9,29 +9,30 @@ sidebar:
 
 ## 개요
 
-본 프로파일은 **레몬과즙(れもん果汁) 님**과 **쿄(きょう) 님**의 가르침을 바탕으로 제작되었습니다.
-https://lemonkaju.booth.pm/items/7497730 의 프로파일을 기반으로 개조 및 재배포하고 있습니다.
+본 프로파일은 **Lemon Kaju 님**과 **Kyou 님**의 가르침을 바탕으로 제작되었습니다.
+[BOOTH](https://lemonkaju.booth.pm/items/7497730) 의 프로파일을 기반으로 개조 및 재배포하고 있습니다.
 아래 설명은 Windows에서의 경우에 대한 안내입니다. 미리 양해 부탁드립니다.
 
 ## 셋업
 
-사전에 설치할 소프트웨어는 다음과 같습니다.
-🔷OBS: https://obsproject.com/download
-🔷iTunes: https://www.apple.com/itunes/download/win64
+Windows에서 OBS를 사용합니다. CoreAudio AAC 프로필을 선택하면 iTunes 다운로드 안내도 확인하세요.
+
+- [OBS Studio](https://obsproject.com/download)
+- [iTunes](https://www.apple.com/itunes/download/win64)
 
 ## 프로파일
 
-> 실제로 사용할 경우에는 각자 Nyan Streaming 도구에서 주소를 확인한 후 방송을 진행해 주세요.
+WebRTC로 시청할 때는 OBS의 H.264 설정에서 **B 프레임 0, 키프레임 간격 1초**로 지정하세요. 영상은 1,000–1,500 kbps로 시작하고 오디오를 포함한 총 입력량을 상한 이내로 유지하세요.
 
 ### CoreAudio AAC
 
 - Nvidia: [CoreAudio AAC Nvidia 프로파일 다운로드](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_nvidia_coreaudio_aac.zip)
 - Radeon: [CoreAudio AAC Radeon 프로파일 다운로드](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_radeon_coreaudio_aac.zip)
 
-### PCM(s16be·최고 음질)
+### PCM
 
-:::caution
-PCM(s16be) 송출과 시청은 **RTSP에서만** 이용할 수 있습니다. HLS / RTMP / WebRTC 등 RTSP 이외의 방식으로 시청하면 음성은 AAC로 제공됩니다.
+:::note
+PCM 입력은 RTSP에서 `pcm_s16be`(L16), RTMP에서 `pcm_s16le`를 사용합니다. PCM으로 들으려면 RTSP를 사용하세요. HLS·RTMP·SRT 재생은 AAC, WebRTC(WHEP)는 Opus를 사용합니다.
 :::
 
 - Nvidia: [PCM(s16be) Nvidia 프로파일 다운로드](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_nvidia_lpcm.zip)

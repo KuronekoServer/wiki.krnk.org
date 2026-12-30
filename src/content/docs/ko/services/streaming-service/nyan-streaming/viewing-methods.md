@@ -1,7 +1,7 @@
 ---
 title: "시청 방법(재생)"
-description: "HLS·RTSP·RTMP·WebRTC(WHEP)에서의 시청 방법과 시청 URL 형식"
-lastUpdated: 2026-06-26T00:00:00.000Z
+description: "HLS / RTSP / RTSPT / RTMP / WebRTC (WHEP) / SRT / MoQ (베타)"
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 5
 ---
@@ -10,52 +10,75 @@ sidebar:
 Nyan Streaming 무료 서버 `free.nyst.live`는 대시보드 가입 없이 이용할 수 있습니다. Nyan Streaming은 [dash.nyst.live](https://dash.nyst.live/), Nyan Streaming Japan은 [dash.jp.nyst.live](https://dash.jp.nyst.live/)를 사용합니다. 서비스와 계약에 맞는 송출·시청 URL을 확인하세요.
 :::
 
-
 # 시청 방법(재생)
 
-방송은 **HLS / RTSP / RTMP / WebRTC (WHEP)** 로 시청할 수 있습니다. 용도에 따라 저지연을 중시한다면 **RTSP / WebRTC**, 호환성을 중시한다면 **HLS** 를 선택하세요.
+**스트림 키**에서 키를 열고 **방송 준비 → 다른 지역 및 프로토콜**을 선택하면 **방송 서버**로 이동합니다. 예시는 기본 포트 기준입니다. `HOST`에는 방식별 접속 주소를 넣고 화면에 표시된 URL을 우선 사용하세요.
 
 ## 시청 URL 확인
 
-시청용 URL은 [대시보드](https://dash.nyst.live/)의 스트림 키 상세에서 확인할 수 있습니다. URL은 "**조직 슬러그**"와 "**시청 키(view key)**"로 구성되며, 서버(노드)별로 대응하는 주소가 표시됩니다.
+`ORG`는 조직 슬러그, `VIEW`는 시청 키입니다. 가입이 필요 없는 Free 서버에서는 대신 방송 이름만 씁니다.
 
 :::note
-**시청 키**는 방송용 스트림 키(시크릿)와는 별개입니다. 시청 URL을 공유해도 방송을 탈취당하지 않습니다. 시청 키를 재생성하면 그때까지의 시청 URL은 무효가 됩니다.
+시청 URL만 공유하세요. 송출 비밀 키를 다시 생성해도 시청 키는 바뀌지 않습니다.
 :::
 
 ## HLS
 
-브라우저나 각종 플레이어에서 폭넓게 재생할 수 있는 방식입니다. 지연은 사양상 다소 큰 편(수 초 정도)입니다.
+- HTTPS (443) · TS: `https://HOST/ORG/VIEW/index.m3u8`
+- fMP4: `https://HOST/ORG/VIEW/index.fmp4.m3u8`
+- Free: `https://free.nyst.live/NAME/index.m3u8`
 
-- **URL（TS / 표준）**: `https://<서버-주소>/<조직-슬러그>/<시청-키>/index.m3u8`
-  - Safari / VLC 등은 그대로 재생할 수 있습니다. 그 외의 브라우저에서 재생하는 경우에는 **hls.js** 사용을 권장합니다.
-- **URL（fMP4）**: `https://<서버-주소>/<조직-슬러그>/<시청-키>/index.fmp4.m3u8`
-  - fMP4는 브라우저의 표준 기능(MSE)으로 재생할 수 있습니다.
+Safari, VLC 또는 hls.js 지원 플레이어로 엽니다. 여러 화질을 자동 전환하려면 `master.m3u8` 또는 `master.fmp4.m3u8`를 사용하세요.
 
-## RTSP（최저 지연·VRChat 권장）
+### 화질 고정
 
-가장 낮은 지연(약 1초)으로 시청할 수 있습니다. VRChat이나 AV Pro 계열의 동영상 플레이어에 권장합니다.
+고정 URL은 대시보드에 표시되지 않습니다. 720p의 경우 마지막 파일 이름을 다음과 같이 바꿉니다.
 
-- **URL**: `rtsp://<서버-주소>/<조직-슬러그>/<시청-키>`
-- **TCP（RTSPT）**: 네트워크 환경에 따라 TCP 인터리브(RTSPT)로의 시청도 이용할 수 있습니다.
-- **음성**: **AAC**와 **PCM(s16be)** 을 지원합니다. AV Pro / Windows Media Foundation 등 RTSP의 AAC를 재생할 수 없는 환경에서는 PCM(s16be)으로 시청할 수 있습니다.
-- 플레이어별 저지연 설정은 [비디오 플레이어 설정/확인](/ko/services/streaming-service/nyan-streaming/video-player-settings/)을 참고하세요.
+- `https://HOST/ORG/VIEW/720p.m3u8`
+- `https://HOST/ORG/VIEW/720p.fmp4.m3u8`
 
-## RTMP
+해당 높이의 영상이 있어야 합니다. 단일 화질은 원본 높이만 지원합니다. 해당 화질이 없거나 중계 서버에서 404가 나오면 일반 URL로 돌아가세요.
 
-RTMP 재생에 대응하는 플레이어로 시청할 수 있습니다(약 1~2초).
+## RTSP / RTSPT (554)
 
-- **URL**: `rtmp://<서버-주소>/<조직-슬러그>/<시청-키>`
+- `rtsp://HOST/ORG/VIEW`
+- TCP: `rtspt://HOST/ORG/VIEW`
+- Free · PC: `rtspt://free.nyst.live/NAME`
+- Free · Quest: `rtsp://free.nyst.live/NAME`
 
-## WebRTC（WHEP）
+[VRChat · AVPro](/ko/services/streaming-service/nyan-streaming/video-player-settings/) · [Video Player Allowed Domains](/ko/services/streaming-service/nyan-streaming/vrchat-world-domains/)
 
-브라우저에서 가장 낮은 지연(약 1초)으로 시청할 수 있는 방식입니다. 대시보드에 표시되는 WHEP의 URL(HTTPS·표준 포트 8443)에서 이용하세요. 음성은 **Opus** 에 대응합니다.
+## RTMP (1935/TCP)
 
-## 프로그램 송출(채널)의 시청
+`rtmp://HOST/ORG/VIEW`
 
-조직이 "프로그램 송출(채널)"을 사용하는 경우, **시청 키를 포함하지 않는 조직의 URL** 로 시청하면, 방송 측이 키를 전환해도 접속을 유지한 채 내용만 교체됩니다(라이브 스위처).
+## SRT (9000/UDP)
 
-- **URL（HLS 예시）**: `https://<서버-주소>/<조직-슬러그>/index.m3u8`
+`srt://HOST:9000?mode=caller&transtype=live&streamid=read:ORG/VIEW`
+
+SRT 플레이어에 시청 URL을 붙여 넣습니다. `read:` 다음에는 조직 슬러그와 시청 키를 씁니다.
+
+## WebRTC (WHEP) / MoQ (베타)
+
+- WHEP: `https://HOST:8443/whep/ORG/VIEW`
+- Free: `https://free.nyst.live:8443/?name=NAME`
+
+키 상세의 **시청**에서 WebRTC, HLS 또는 **MoQ (베타)**를 선택하세요. MoQ는 브라우저와 노드가 모두 지원해야 합니다. 재생되지 않으면 WebRTC나 HLS로 전환하세요.
+
+## 라이브 시청
+
+- Nyan Streaming: `https://dash.nyst.live/watch/ORG/VIEW`
+- Nyan Streaming Japan: `https://dash.jp.nyst.live/watch/ORG/VIEW`
+
+시청자가 브라우저로 열 수 있는 페이지입니다. 채널에서는 `/VIEW`를 생략합니다. `?protocol=auto`, `?protocol=webrtc`, `?protocol=moq`, `?protocol=hls`로 재생 방식을 선택합니다.
+
+MoQ는 WebTransport(기본 UDP 443) 또는 WebSocket(HTTPS 443)을 사용합니다.
+
+## 채널
+
+채널 송출은 시청 키를 생략합니다. 송출 원본이 바뀌어도 URL은 같습니다.
+
+`https://HOST/ORG/index.m3u8`
 
 ## 관련 페이지
 

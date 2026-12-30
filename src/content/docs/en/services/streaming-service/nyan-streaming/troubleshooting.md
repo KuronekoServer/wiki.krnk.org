@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting"
 description: "Resolve publishing and playback issues and understand bitrate, 24-hour, and terms-of-service restrictions"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 9
 ---
@@ -9,7 +9,6 @@ sidebar:
 :::note
 **Nyan Streaming Japan does not support stream recording or file uploads.** References to recordings and media on this page describe features available on supported Nyan Streaming plans.
 :::
-
 
 # Troubleshooting
 
@@ -21,7 +20,9 @@ First, open the stream-key list and key details in the dashboard. Check the key 
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Publishing does not start       | RTMP URL and publish secret, node health, and any restriction banner on the key                             |
 | No video                        | Confirm that the video codec is H.264 (AVC)                                                                 |
-| No audio                        | Confirm that the audio codec is AAC or PCM (s16be). PCM ingest requires RTSP; non-RTSP playback uses AAC     |
+| No sound | Check [audio formats](/en/services/streaming-service/nyan-streaming/codecs/). WebRTC uses Opus, RTMP PCM input uses `pcm_s16le` and RTSP uses `pcm_s16be` |
+| SRT connection fails | Check Caller, UDP 9000, MPEG-TS and whether you copied the correct ingest or playback URL |
+| MoQ (Beta) fails | Switch to WebRTC or HLS |
 | RTSP publishing does not start | Check whether your provider restricts port 554 or RTSP traffic                                              |
 | HLS does not play in a browser  | Confirm that the URL ends in `.m3u8`; outside Safari, use an hls.js-compatible player                       |
 | Playback fails in VRChat        | Use an AVPro-compatible player and an RTSP / RTSPT URL, with Stream Mode / Low Latency enabled              |
@@ -31,23 +32,23 @@ First, open the stream-key list and key details in the dashboard. Check the key 
 
 ## Only RTSP Publishing Fails
 
-Some internet service providers (ISPs) restrict port 554 or RTSP traffic. If RTMP and WebRTC work on the same connection but RTSP alone cannot connect, **the provider's network restriction is the cause; it is not a Nyan Streaming outage**.
-
-Ask your provider whether RTSP traffic is permitted or try another connection. If RTSP is unavailable, change the audio codec to AAC and publish over RTMP or WebRTC.
+Check the publish URL and access to port 554. If RTSP is unavailable, try RTMP (AAC) or WHIP (Opus).
 
 ## A Restriction Screen Appeared
 
 When publishing is stopped for bitrate, 24-hour continuous streaming, or a terms-of-service violation, viewers see a reason-specific warning screen in place of the normal stream. The key list in the dashboard shows the reason, and automatic restrictions also show their scheduled lift time.
 
 :::note
-The language of warning screens and email, webhook, and in-app notifications is selected under **Settings → General → Default language**. Japanese uses the Japanese asset; every other language uses English.
+On `free.nyst.live` without registration, the stream name is blocked for 1 hour after 10 continuous minutes above 3,000 kbps or 3 hours after 24 hours of streaming. Both expire automatically. The following sections cover organization keys.
 :::
 
 ### More Than 24 Hours of Continuous Streaming
 
-This restriction applies when one publish session runs continuously for 24 hours on a node where the duration limit is enabled. The stream is stopped and **every stream key in the organization is blocked for one day**. Reconnecting starts a new continuous-session timer.
+After 24 hours of continuous streaming on a node with this limit, all organization keys are blocked for 3 hours and then released automatically.
 
 ![Restriction screen for more than 24 hours of continuous streaming](https://cdn.krnk.org/kuronekoserver/nyst/warning/24h-en.png)
+
+[JA](https://cdn.krnk.org/kuronekoserver/nyst/warning/24h-jp.png)
 
 **What to do**
 
@@ -58,28 +59,28 @@ This restriction applies when one publish session runs continuously for 24 hours
 
 ### Input Bitrate Limit Exceeded
 
-This restriction applies when the combined input bitrate of every simultaneous stream in the organization stays above the plan limit for **more than 10 minutes**. The newest streams are stopped until the total falls within the limit, and affected keys cannot publish again for **one hour**.
+Among keys streaming continuously for 10 minutes while the organization exceeds its limit, the newest are disconnected first and blocked for 1 hour each. At 3 key restrictions in 30 days the entire organization is blocked for 24 hours. Both blocks expire automatically.
 
 ![Restriction screen for exceeding the input bitrate limit](https://cdn.krnk.org/kuronekoserver/nyst/warning/bitrate-en.png)
+
+[JA](https://cdn.krnk.org/kuronekoserver/nyst/warning/bitrate-jp.png)
 
 **What to do**
 
 1. Add up the video and audio bitrates from every encoder publishing at the same time.
 2. Lower the bitrate of each stream or stop unnecessary streams until the organization total is within the limit.
 3. Check the affected keys' scheduled lift time in the dashboard.
-4. Reconnect after the restriction lifts. Request a plan change or additional bitrate if you need a higher limit.
+4. Reconnect when the block expires. [Add bitrate](/en/services/streaming-service/nyan-streaming/plans-and-limits/) if needed.
 
 ### Other Terms-of-Service Violations
 
-When an administrator confirms a terms-of-service violation, publishing by the affected organization or user is stopped and blocked. This restriction does not have an automatic lift time.
+A terms violation may block an individual key, all keys in an organization or all keys in organizations owned by the affected user. There is no automatic expiry. Review the notice, correct the violation and [contact support](https://krnk.org/contact/).
 
 ![Restriction screen for a terms-of-service violation](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-en.png)
 
-**What to do**
+[JA](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-jp.png)
 
-1. Review the [Nyan Streaming Terms of Service](https://krnk.org/terms/nyan-streaming) and the clause shown in the notification.
-2. Stop or correct the relevant content.
-3. [Contact us](https://krnk.org/contact/) to request a review or removal of the block.
+[Nyan Streaming](https://nyst.live/terms/) / [Nyan Streaming Japan](https://jp.nyst.live/terms/)
 
 ## Other Limits
 
@@ -93,7 +94,7 @@ Recording stops automatically when the organization reaches its storage quota. P
 
 ### Regional Restrictions
 
-Nodes or plans limited to Japan cannot be viewed from outside the permitted region. Check the stream key's plan, selected node, and region.
+Check [regional availability](/en/services/streaming-service/nyan-streaming/nodes/) and the actual playback URL. Streams from Japan can sometimes be viewed abroad.
 
 ## Information to Include When Contacting Support
 

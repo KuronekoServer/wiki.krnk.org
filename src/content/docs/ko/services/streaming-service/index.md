@@ -1,8 +1,7 @@
 ---
 title: "Streaming 서비스"
-lastUpdated: 2026-01-23T11:06:03.870Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 ---
 
-
 ## Streaming 서비스
-- [Nyan Streaming](/ko/services/streaming-service/nyan-streaming/)
+- [Nyan Streaming / Nyan Streaming Japan](/ko/services/streaming-service/nyan-streaming/)

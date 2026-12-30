@@ -1,7 +1,7 @@
 ---
 title: "媒体"
 description: "上传、播放、重命名和删除 CDN 媒体，以及查看组织存储"
-lastUpdated: 2026-08-21T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 3
 ---
@@ -10,21 +10,24 @@ sidebar:
 **Nyan Streaming Japan 不支持直播录制和文件上传功能。** 本页面关于录制和媒体的说明适用于支持这些功能的 Nyan Streaming 服务。
 :::
 
-
 **媒体**可用于上传视频、图片及其他文件，并通过 CDN 分发。录制和手动上传使用同一份组织存储。
 
-![Nyan Streaming 媒体页面](/images/nyan-streaming/dashboard/media.png)
+![组织存储用量及明细、上传区域和已上传的媒体](/images/nyan-streaming/dashboard/media.png)
+
+:::note
+本页截图中的界面语言为日语。
+:::
 
 ## 组织存储
 
-页面顶部显示使用量与上限、剩余容量、使用率，以及录制和媒体各自的明细。没有容量上限的套餐仅显示当前使用量。
+在 **组织存储** 中查看已用和剩余容量以及录制和媒体的用量明细。截图展示的是 Enterprise 组织，实际配额取决于合同。
 
-达到存储上限后，新的录制或上传会失败。请删除不需要的文件，或先下载所需文件再整理。
+即使文件不超过 10 GB，若计入录像后总量超限，也无法开始上传。请清理文件或[增加容量](/zh-hans/services/streaming-service/nyan-streaming/plans-and-limits/)。
 
 ## 上传文件
 
 1. 点击上传区域，或拖放文件。
-2. 等待进度达到 100%，且状态变为**就绪**。
+2. 传输达到 100% 后，保持页面打开直至保存完成。
 3. 在列表中确认名称、类型、大小和状态。
 
 单个文件上限为 **10 GB**。视频处理期间可能无法立即播放。如显示**失败**，请检查容量和网络状态后重新上传。
@@ -46,6 +49,6 @@ sidebar:
 
 ## 相关页面
 
-- [存档](../archives/)
-- [套餐与限制](../../plans-and-limits/)
-- [视频播放器设置](../../video-player-settings/)
+- [录像](/zh-hans/services/streaming-service/nyan-streaming/dashboard/archives/)
+- [套餐与限制](/zh-hans/services/streaming-service/nyan-streaming/plans-and-limits/)
+- [视频播放器设置](/zh-hans/services/streaming-service/nyan-streaming/video-player-settings/)

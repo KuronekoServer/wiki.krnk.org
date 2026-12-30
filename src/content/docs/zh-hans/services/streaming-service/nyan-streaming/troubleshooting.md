@@ -1,7 +1,7 @@
 ---
 title: "故障排除"
 description: "推流与观看问题，以及码率、24 小时和违反条款所导致限制的处理方法"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 9
 ---
@@ -9,7 +9,6 @@ sidebar:
 :::note
 **Nyan Streaming Japan 不支持直播录制和文件上传功能。** 本页面关于录制和媒体的说明适用于支持这些功能的 Nyan Streaming 服务。
 :::
-
 
 # 故障排除
 
@@ -21,7 +20,9 @@ sidebar:
 | --- | --- |
 | 无法开始推流 | RTMP URL 和推流机密值、节点运行状态、密钥的限制提示 |
 | 没有视频 | 视频编解码器是否为 H.264 (AVC) |
-| 没有音频 | 音频编解码器是否为 AAC 或 PCM（s16be）。PCM 推流仅支持 RTSP，通过 RTSP 以外的方式观看时音频为 AAC |
+| 没有声音 | 检查[音频格式](/zh-hans/services/streaming-service/nyan-streaming/codecs/)。WebRTC 使用 Opus，RTMP 的 PCM 输入使用 `pcm_s16le`，RTSP 使用 `pcm_s16be` |
+| SRT 连接失败 | 检查 Caller、UDP 9000、MPEG-TS 以及是否混用推流和观看 URL |
+| MoQ（测试版） 无法播放 | 切换到 WebRTC 或 HLS |
 | 无法开始 RTSP 推流 | 服务提供商是否限制端口 554 或 RTSP 通信 |
 | 无法在浏览器播放 HLS | URL 是否为 `.m3u8`，Safari 以外的浏览器是否使用支持 hls.js 的播放器 |
 | 无法在 VRChat 播放 | 是否使用支持 AVPro 的播放器、RTSP / RTSPT URL，以及是否启用 Stream Mode / Low Latency |
@@ -31,23 +32,23 @@ sidebar:
 
 ## 仅 RTSP 推流无法开始
 
-部分互联网服务提供商（ISP）限制端口 554 或 RTSP 通信。在同一网络中能通过 RTMP 或 WebRTC 推流，却只有 RTSP 无法连接时，**原因是服务提供商的通信限制，并非 Nyan Streaming 故障**。
-
-请咨询您订阅的服务提供商是否支持 RTSP 通信，或尝试其他网络。无法使用 RTSP 时，请改用 AAC 音频，通过 RTMP 或 WebRTC 推流。
+检查推流 URL 和端口 554 是否可用。无法使用 RTSP 时请尝试 RTMP（AAC）或 WHIP（Opus）。
 
 ## 出现限制画面
 
 当直播因码率、连续直播 24 小时或违反服务条款而停止时，会向观众显示与限制原因对应的警告画面，替代正常直播内容。控制台的密钥列表会显示原因；可自动解除的限制也会显示预计解除时间。
 
 :::note
-警告画面、邮件、Webhook 和应用内通知的语言由组织的**设置 → 常规 → 默认语言**决定。选择日语时以日语显示，其他语言则以英语显示。
+免注册的 `free.nyst.live` 按直播名称限制。连续 10 分钟超过 3,000 kbps 停用 1 小时，连续直播 24 小时停用 3 小时，均自动解除。下文适用于组织密钥。
 :::
 
 ### 连续直播超过 24 小时
 
-在启用了 24 小时限制的节点上，同一个 publish 会话连续达到 24 小时时适用。会停止相关直播，并将**组织的全部推流密钥封锁 1 天**。重新连接后，连续时长会按新会话重新计算。
+在启用限制的节点连续直播 24 小时后，组织全部密钥停用 3 小时后自动恢复。
 
 ![连续直播超过 24 小时的限制画面（日语）](https://cdn.krnk.org/kuronekoserver/nyst/warning/24h-jp.png)
+
+[EN](https://cdn.krnk.org/kuronekoserver/nyst/warning/24h-en.png)
 
 **处理方法**
 
@@ -58,28 +59,28 @@ sidebar:
 
 ### 超过输入码率上限
 
-组织内所有同时直播的流的输入码率合计持续超过套餐上限 **10 分钟以上**时适用。会从最新开始的直播起依次停止，直到合计降至上限以内，被停止的密钥在 **1 小时**内无法再次推流。
+组织总码率超限期间，连续推流满 10 分钟的密钥从最晚开播的开始断开，各停用 1 小时。最近 30 天累计 3 次，整个组织停用 24 小时。均自动解除。
 
 ![超过输入码率上限的限制画面（日语）](https://cdn.krnk.org/kuronekoserver/nyst/warning/bitrate-jp.png)
+
+[EN](https://cdn.krnk.org/kuronekoserver/nyst/warning/bitrate-en.png)
 
 **处理方法**
 
 1. 合计所有同时推流编码器的视频与音频码率。
 2. 降低每个直播的码率，或结束不需要的同时直播，让组织合计保持在上限以内。
 3. 在控制台查看被停止密钥的预计解除时间。
-4. 解除后重新连接。如需更高上限，请更改套餐或申请额外码率。
+4. 解除后重新连接。必要时[加购码率](/zh-hans/services/streaming-service/nyan-streaming/plans-and-limits/)。
 
 ### 其他违反服务条款的行为
 
-管理员确认存在违反服务条款的行为时，会停止或封锁相关组织或用户的直播。此限制没有自动解除时间。
+违反条款可能停用指定密钥、组织的全部密钥，或相关用户所拥有组织的全部密钥。不会自动解除。请核对通知中的条款，纠正违规行为后[联系我们](https://krnk.org/contact/)。
 
-![违反服务条款的限制画面（日语）](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-jp.png?t=1787304185303)
+![违反服务条款的限制画面（日语）](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-jp.png)
 
-**处理方法**
+[EN](https://cdn.krnk.org/kuronekoserver/nyst/warning/tos-en.png)
 
-1. 查看 [Nyan Streaming 服务条款](https://krnk.org/terms/nyan-streaming)及通知中提到的条款。
-2. 停止或修改相应直播内容。
-3. 如需申请解除审核，请[联系我们](https://krnk.org/contact/)。
+[Nyan Streaming](https://nyst.live/terms/) / [Nyan Streaming Japan](https://jp.nyst.live/terms/)
 
 ## 其他上限
 
@@ -93,7 +94,7 @@ sidebar:
 
 ### 地区限制
 
-仅限日本国内的节点／套餐不允许从目标地区以外观看。请检查推流密钥的套餐、当前所选节点和区域。
+请确认[支持的地区](/zh-hans/services/streaming-service/nyan-streaming/nodes/)和实际观看 URL。日本站点也可能支持海外观看。
 
 ## 联系时请提供的信息
 

@@ -1,7 +1,7 @@
 ---
 title: "VRChat 월드 도메인 설정"
 description: "Public·Group Public에서 Nyan Streaming을 재생하기 위한 Video Player Allowed Domains와 Allow Untrusted URLs 설정"
-lastUpdated: 2026-09-01T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 13
 ---
@@ -32,6 +32,8 @@ Nyan Streaming 시청 URL의 호스트 이름이 VRChat 기본 허용 목록에 
 
 Public / Group Public에서는 사용하는 노드에 따라 아래 호스트 이름을 `Video Player Allowed Domains`에 등록합니다.
 
+아래는 접속 주소 예시입니다. 서비스나 노드에 따라 다를 수 있으므로 실제 시청 URL의 호스트 이름을 확인하세요.
+
 | 서비스 | 호스트 | 확인 사항 |
 | --- | --- | --- |
 | Nyan Streaming 무료 서버 | `free.nyst.live` | 무료 서버입니다. 이용 방법은 공식 사이트의 도구를 확인하세요. |
@@ -39,7 +41,7 @@ Public / Group Public에서는 사용하는 노드에 따라 아래 호스트 �
 | Nyan Streaming Enterprise 노드 | 맞춤 | 맞춤 구성입니다. 계약 안내 또는 대시보드에서 호스트와 이용 조건을 확인하세요. |
 | Nyan Streaming Japan | `stream.jp.nyst.live` | 일본 서비스입니다. 대상 악곡의 이용 조건과 보고 방법은 공식 사이트와 음악 이용 보고를 확인하세요. |
 
-VRChat에는 시청 URL의 호스트 이름을 등록합니다. 맞춤 노드는 표시된 URL을 확인하세요.
+실제 시청 URL의 호스트 이름을 등록하세요. Free의 PC용 `rtspt://free.nyst.live/NAME`과 Quest용 `rtsp://free.nyst.live/NAME`은 모두 `free.nyst.live`를 등록합니다.
 
 ## 설정 판단 흐름
 

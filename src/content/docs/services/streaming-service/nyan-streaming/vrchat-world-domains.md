@@ -1,7 +1,7 @@
 ---
 title: "VRChatワールドのドメイン設定"
 description: "Public・Group PublicでNyan Streamingを再生するためのVideo Player Allowed DomainsとAllow Untrusted URLsの設定"
-lastUpdated: 2026-09-01T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 13
 ---
@@ -32,6 +32,8 @@ Nyan Streaming の視聴 URL に含まれるホスト名が VRChat の標準許�
 
 Public / Group Public で使用するノードに応じて、以下のホスト名を `Video Player Allowed Domains` へ登録します。
 
+以下は接続先の例です。サービス名だけで判断せず、視聴 URL に表示されたホスト名を確認してください。
+
 | サービス | 接続先 | 用途・確認事項 |
 | --- | --- | --- |
 | Nyan Streaming の無料サーバー | `free.nyst.live` | 無料サーバー用。利用方法は公式サイトのツールを確認してください。 |
@@ -39,7 +41,7 @@ Public / Group Public で使用するノードに応じて、以下のホスト�
 | Nyan Streaming の Enterprise ノード | カスタム | カスタム構成です。契約時の案内やダッシュボードでホスト名と利用条件を確認してください。 |
 | Nyan Streaming Japan | `stream.jp.nyst.live` | 日本向けサービス。対象楽曲の利用条件と報告方法は公式サイトと楽曲利用申請を確認してください。 |
 
-VRChat での登録は視聴 URL のホスト名を使用します。カスタムノードでは表示された URL を確認してください。
+登録するのは実際の視聴 URL のホスト名です。`NAME` を使う Free の例は PC が `rtspt://free.nyst.live/NAME`、Quest が `rtsp://free.nyst.live/NAME` で、登録値はどちらも `free.nyst.live` です。
 
 ## 設定の判断フロー
 

@@ -1,7 +1,7 @@
 ---
 title: "Nyan Streaming"
 description: "Nyan Streaming 服务概述"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 1
 ---
@@ -10,20 +10,15 @@ sidebar:
 **Nyan Streaming Japan 不支持直播录制和文件上传功能。** 本页面关于录制和媒体的说明适用于支持这些功能的 Nyan Streaming 服务。
 :::
 
-
 :::note
 Nyan Streaming 免费服务器 `free.nyst.live` 无需注册控制台即可使用。Nyan Streaming 使用 [dash.nyst.live](https://dash.nyst.live/)，Nyan Streaming Japan 使用 [dash.jp.nyst.live](https://dash.jp.nyst.live/)。请确认适用于所用服务和合同的推流与观看 URL。
 :::
-
 
 # Nyan Streaming
 
 ### 服务概述
 
-本服务是一项视频直播服务，目标是在 1 秒以内的延迟下传输高画质视频。
-※通过 HLS 观看时的延迟除外。
-
-https://nyst.live/
+[Nyan Streaming](https://nyst.live/) 支持海外直播、录制和上传。[Nyan Streaming Japan](https://jp.nyst.live/) 面向日本境内的直播。普通版通过邮件申报适用曲目，Japan 通过控制台申报。详见 [音乐使用报告](/zh-hans/services/streaming-service/nyan-streaming/dashboard/music-reports/)。
 
 ### 文档
 
@@ -36,8 +31,8 @@ https://nyst.live/
 
 #### 配置推流与观看
 
-- [推流方式（接入）](/zh-hans/services/streaming-service/nyan-streaming/streaming-methods/) — 通过 RTMP、RTSP、WebRTC 推流的方法
-- [观看方式（播放）](/zh-hans/services/streaming-service/nyan-streaming/viewing-methods/) — 通过 HLS、RTSP、WebRTC 等观看的方法
+- [开始直播](/zh-hans/services/streaming-service/nyan-streaming/streaming-methods/) — RTMP / RTSP / WHIP / SRT
+- [观看](/zh-hans/services/streaming-service/nyan-streaming/viewing-methods/) — HLS / RTSP / RTSPT / RTMP / WHEP / SRT / MoQ（测试版）
 - [支持的编解码器](/zh-hans/services/streaming-service/nyan-streaming/codecs/) — 各种方式支持的视频与音频编解码器
 - [低延迟 OBS 配置文件](/zh-hans/services/streaming-service/nyan-streaming/obs-profile/) — 可导入 OBS 的推荐设置
 - [视频播放器设置与检查](/zh-hans/services/streaming-service/nyan-streaming/video-player-settings/) — VRChat 等播放器的设置
@@ -45,9 +40,10 @@ https://nyst.live/
 
 #### 管理与问题排查
 
-- [控制台使用指南](/zh-hans/services/streaming-service/nyan-streaming/dashboard/) — 管理推流密钥、分析、录制和音乐使用报告
+- [控制台使用指南](/zh-hans/services/streaming-service/nyan-streaming/dashboard/) — 密钥管理、分析、普通版录制和 Japan 音乐使用报告
 - [故障排除](/zh-hans/services/streaming-service/nyan-streaming/troubleshooting/) — 无法推流或观看以及出现限制画面时的处理方法
-- [公开 API](/zh-hans/services/streaming-service/nyan-streaming/api/) — 从外部工具获取和管理直播信息
+- [直播调音台](/zh-hans/services/streaming-service/nyan-streaming/live-mixer/) · [多画面](/zh-hans/services/streaming-service/nyan-streaming/dashboard/)
+- [API](/zh-hans/services/streaming-service/nyan-streaming/api/) — GET
 
 <hr>
 如需企业使用或举办大型活动，请提前联系我们。<br />

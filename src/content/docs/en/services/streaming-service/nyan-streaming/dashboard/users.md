@@ -1,7 +1,7 @@
 ---
 title: "Users"
 description: "Invite, find, change roles for, and remove team members"
-lastUpdated: 2026-08-21T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 8
 ---
@@ -10,26 +10,30 @@ sidebar:
 
 ## Reading the page
 
-Summary cards show total members, administrators, and pending invitations. Under **All members**, search by name or email and review each member's role, status, and last-active time.
+At the top of **Organization Members**, check the total member count, administrators including owners, and pending invitations. Search **All Members** by name to see email addresses, roles, status and last activity.
+
+![Organization members, role selector and invitation button](/images/nyan-streaming/dashboard/users.png)
 
 :::note
-No screenshot is published for this page because it contains member names and email addresses. Its layout and operations are documented below.
+The screenshots on this page show the Japanese interface.
 :::
 
 ## Roles
 
 | Role          | Typical permissions                                                    |
 | ------------- | ---------------------------------------------------------------------- |
-| **Owner**     | Full access, including billing, ownership transfer, and team deletion |
-| **Sub-owner** | Nearly all operations except ownership transfer and team deletion     |
-| **Member**    | Read-only access to stream keys and analytics                         |
+| **Owner** | Manage billing, organization and keys, transfer ownership and delete the organization |
+| **Sub-owner** | Manage billing, organization settings and keys. Cannot transfer ownership or delete the organization |
+| **Member** | View keys and analytics. Cannot create or delete keys or change billing |
 
-Assign the least privileged role that is sufficient. Reserve administrator roles for people who must change streaming or notification configuration.
+:::note
+A **Member** can also use **Multiview** and [Live Mixer](/en/services/streaming-service/nyan-streaming/live-mixer/) and save audio settings.
+:::
 
 ## Invite a member
 
-1. Select **Invite member**.
-2. Enter the email address and role.
+1. Select **Invite Member**.
+2. Enter the email address and select Sub-owner or Member.
 3. Confirm that the member appears as **Invited**.
 4. The status changes to **Active** after the recipient joins.
 
@@ -37,7 +41,7 @@ Pending invitations can be resent or canceled from the action menu.
 
 ## Change a role or remove a member
 
-Use the member's action menu to change their role. Removing a member revokes access to the organization's stream keys, recordings, analytics, and settings.
+In the **Role** column of **All Members**, switch between **Sub-owner** and **Member**. You cannot change the **Owner** role here. Removed members lose access to organization data.
 
 :::caution
 After a responsibility change or departure, also consider regenerating shared stream keys and revoking API keys. Do not remove the final owner.
@@ -45,7 +49,6 @@ After a responsibility change or departure, also consider regenerating shared st
 
 ## Related pages
 
-- [Settings](../settings/)
-- [Activity](../activity/)
-- [Stream Keys](../stream-keys/)
-
+- [Settings](/en/services/streaming-service/nyan-streaming/dashboard/settings/)
+- [Activity](/en/services/streaming-service/nyan-streaming/dashboard/activity/)
+- [Stream Keys](/en/services/streaming-service/nyan-streaming/dashboard/stream-keys/)

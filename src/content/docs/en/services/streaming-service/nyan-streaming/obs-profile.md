@@ -1,6 +1,6 @@
 ---
 title: "Low-Latency OBS Profile"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 11
 ---
@@ -10,28 +10,29 @@ sidebar:
 ## Overview
 
 This profile was created with the guidance of **Lemon Kaju** and **Kyou**.
-It is a modified and redistributed version based on the profile at https://lemonkaju.booth.pm/items/7497730.
+It is a modified and redistributed version based on the profile at [BOOTH](https://lemonkaju.booth.pm/items/7497730).
 The following instructions are for Windows. Please note this in advance.
 
 ## Setup
 
-The software you need to install in advance is as follows.
-🔷OBS: https://obsproject.com/download
-🔷iTunes: https://www.apple.com/itunes/download/win64
+Use OBS on Windows. For the CoreAudio AAC profile, also check the iTunes download page.
+
+- [OBS Studio](https://obsproject.com/download)
+- [iTunes](https://www.apple.com/itunes/download/win64)
 
 ## Profiles
 
-> Before streaming, please check the address using the Nyan Streaming tool.
+For WebRTC playback, set H.264 in OBS to **0 B-frames and a 1-second keyframe interval**. Start with 1,000–1,500 kbps for video and keep total input, including audio, within the limit.
 
 ### CoreAudio AAC
 
 - Nvidia: [Download the CoreAudio AAC Nvidia profile](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_nvidia_coreaudio_aac.zip)
 - Radeon: [Download the CoreAudio AAC Radeon profile](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_radeon_coreaudio_aac.zip)
 
-### PCM (s16be, Highest Audio Quality)
+### PCM
 
-:::caution
-PCM (s16be) ingest and playback are available **only over RTSP**. HLS, RTMP, WebRTC, and other non-RTSP playback methods deliver the audio as AAC.
+:::note
+Use `pcm_s16be` (L16) for RTSP input and `pcm_s16le` for RTMP input. Use RTSP to listen in PCM. HLS, RTMP and SRT playback use AAC. WebRTC (WHEP) uses Opus.
 :::
 
 - Nvidia: [Download the PCM (s16be) Nvidia profile](https://cdn.krnk.org/kuronekoserver/wiki/nyst/obs-profile/nyst_nvidia_lpcm.zip)

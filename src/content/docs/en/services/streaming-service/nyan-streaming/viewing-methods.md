@@ -1,7 +1,7 @@
 ---
 title: "Viewing (Playback) Methods"
-description: "How to watch via HLS, RTSP, RTMP, and WebRTC (WHEP), and the format of viewing URLs"
-lastUpdated: 2026-06-26T00:00:00.000Z
+description: "HLS / RTSP / RTSPT / RTMP / WebRTC (WHEP) / SRT / MoQ (Beta)"
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 5
 ---
@@ -10,52 +10,75 @@ sidebar:
 The Nyan Streaming free server, `free.nyst.live`, can be used without registering for a dashboard. Use [dash.nyst.live](https://dash.nyst.live/) for Nyan Streaming and [dash.jp.nyst.live](https://dash.jp.nyst.live/) for Nyan Streaming Japan. Check the publishing and playback URLs for your service and agreement.
 :::
 
-
 # Viewing (Playback) Methods
 
-Streams can be viewed via **HLS / RTSP / RTMP / WebRTC (WHEP)**. Choose the method that fits your needs: **RTSP / WebRTC** when low latency matters, or **HLS** when compatibility matters.
+Open a key in **Stream Keys**. Select **Stream Setup → Other regions and protocols** to reach **Streaming servers**. The examples use default ports. Replace `HOST` with the endpoint for each protocol and use the displayed URL if it differs.
 
 ## Checking the Viewing URL
 
-You can find the viewing URL in the stream key details on the [dashboard](https://dash.nyst.live/). The URL is composed of an "**organization slug**" and a "**view key**", and the corresponding address is shown for each server (node).
+`ORG` is the organization slug and `VIEW` is the viewing key. On the registration-free server, use just the stream name instead.
 
 :::note
-The **view key** is different from the stream key (secret) used for broadcasting. Sharing a viewing URL will not let anyone hijack your stream. If you regenerate the view key, any previously issued viewing URLs become invalid.
+Share only playback URLs. Regenerating the ingest secret leaves the viewing key unchanged.
 :::
 
 ## HLS
 
-This method can be played back widely across browsers and various players. By design, the latency is somewhat higher (on the order of a few seconds).
+- HTTPS (443) · TS: `https://HOST/ORG/VIEW/index.m3u8`
+- fMP4: `https://HOST/ORG/VIEW/index.fmp4.m3u8`
+- Free: `https://free.nyst.live/NAME/index.m3u8`
 
-- **URL (TS / standard)**: `https://<server-address>/<org-slug>/<view-key>/index.m3u8`
-  - Safari, VLC, and similar players can play it directly. For other browsers, we recommend using **hls.js**.
-- **URL (fMP4)**: `https://<server-address>/<org-slug>/<view-key>/index.fmp4.m3u8`
-  - fMP4 can be played back using the browser's native capabilities (MSE).
+Open the URL in Safari, VLC or a player with hls.js. For adaptive playback with multiple renditions, use `master.m3u8` or `master.fmp4.m3u8`.
 
-## RTSP (Lowest Latency / Recommended for VRChat)
+### Lock the resolution
 
-This offers the lowest latency (about 1 second). It is recommended for VRChat and AV Pro-based video players.
+Fixed URLs are not shown on the dashboard. For 720p, replace the last filename as follows.
 
-- **URL**: `rtsp://<server-address>/<org-slug>/<view-key>`
-- **TCP (RTSPT)**: Depending on your network environment, viewing over TCP interleaving (RTSPT) is also available.
-- **Audio**: **AAC** and **PCM (s16be)** are supported. Environments such as AV Pro / Windows Media Foundation that cannot play AAC over RTSP can use PCM (s16be) playback.
-- For low-latency settings on a per-player basis, see [Video Player Settings / Verification](/en/services/streaming-service/nyan-streaming/video-player-settings/).
+- `https://HOST/ORG/VIEW/720p.m3u8`
+- `https://HOST/ORG/VIEW/720p.fmp4.m3u8`
 
-## RTMP
+The stream must include that height. A single rendition supports only its original height. If the rendition is missing or a relay returns 404, use the regular URL.
 
-This can be viewed with players that support RTMP playback (about 1 to 2 seconds).
+## RTSP / RTSPT (554)
 
-- **URL**: `rtmp://<server-address>/<org-slug>/<view-key>`
+- `rtsp://HOST/ORG/VIEW`
+- TCP: `rtspt://HOST/ORG/VIEW`
+- Free · PC: `rtspt://free.nyst.live/NAME`
+- Free · Quest: `rtsp://free.nyst.live/NAME`
 
-## WebRTC (WHEP)
+[VRChat · AVPro](/en/services/streaming-service/nyan-streaming/video-player-settings/) · [Video Player Allowed Domains](/en/services/streaming-service/nyan-streaming/vrchat-world-domains/)
 
-This is the lowest-latency method (about 1 second) for viewing in a browser. Use the WHEP URL (HTTPS, standard port 8443) shown on the dashboard. Audio supports **Opus**.
+## RTMP (1935/TCP)
 
-## Viewing Program Broadcasts (Channels)
+`rtmp://HOST/ORG/VIEW`
 
-If your organization uses "program broadcasting (channels)", viewing via the **organization URL that does not contain a view key** keeps the connection alive while only the content is swapped out, even when the broadcaster switches keys (live switcher).
+## SRT (9000/UDP)
 
-- **URL (HLS example)**: `https://<server-address>/<org-slug>/index.m3u8`
+`srt://HOST:9000?mode=caller&transtype=live&streamid=read:ORG/VIEW`
+
+Paste the playback URL into an SRT player. Use the organization slug and viewing key after `read:`.
+
+## WebRTC (WHEP) / MoQ (Beta)
+
+- WHEP: `https://HOST:8443/whep/ORG/VIEW`
+- Free: `https://free.nyst.live:8443/?name=NAME`
+
+In the key's **Watch** tab, choose WebRTC, HLS or **MoQ (Beta)**. MoQ requires browser and node support. Switch to WebRTC or HLS if playback fails.
+
+## Watch live
+
+- Nyan Streaming: `https://dash.nyst.live/watch/ORG/VIEW`
+- Nyan Streaming Japan: `https://dash.jp.nyst.live/watch/ORG/VIEW`
+
+Viewers can open these pages in a browser. Omit `/VIEW` for a channel. Select playback with `?protocol=auto`, `?protocol=webrtc`, `?protocol=moq` or `?protocol=hls`.
+
+MoQ uses WebTransport (default UDP 443) or WebSocket (HTTPS 443).
+
+## Channel
+
+For a channel, omit the viewing key. The URL stays the same when the source changes.
+
+`https://HOST/ORG/index.m3u8`
 
 ## Related Pages
 

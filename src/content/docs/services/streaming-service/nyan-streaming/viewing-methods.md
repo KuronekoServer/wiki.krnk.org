@@ -1,7 +1,7 @@
 ---
 title: "視聴方法（再生）"
-description: "HLS・RTSP・RTMP・WebRTC(WHEP) での視聴方法と視聴 URL の形式"
-lastUpdated: 2026-06-26T00:00:00.000Z
+description: "HLS / RTSP / RTSPT / RTMP / WebRTC (WHEP) / SRT / MoQ（ベータ）"
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 5
 ---
@@ -10,52 +10,75 @@ sidebar:
 Nyan Streaming の無料サーバー `free.nyst.live` はダッシュボードへの登録なしで利用できます。Nyan Streaming の管理画面は [dash.nyst.live](https://dash.nyst.live/)、Nyan Streaming Japan の管理画面は [dash.jp.nyst.live](https://dash.jp.nyst.live/) です。サービスと契約に合う配信・視聴 URL を確認してください。
 :::
 
-
 # 視聴方法（再生）
 
-配信は **HLS / RTSP / RTMP / WebRTC (WHEP)** で視聴できます。用途に応じて、低遅延を重視するなら **RTSP / WebRTC**、互換性を重視するなら **HLS** をお選びください。
+**ストリームキー** でキーを開き、**配信の準備 → ほかの地域・プロトコル** から **配信サーバー** に移動します。以下は既定ポートの例です。`HOST` は方式ごとの接続先に置き換え、画面の URL を優先してください。
 
 ## 視聴 URL の確認
 
-視聴用の URL は [ダッシュボード](https://dash.nyst.live/) のストリームキー詳細から確認できます。URL は「**組織スラッグ**」と「**視聴キー（view key）**」で構成され、サーバー（ノード）ごとに対応したアドレスが表示されます。
+`ORG` は組織スラッグ、`VIEW` は視聴キーです。登録不要の Free では、代わりに配信名だけを使います。
 
 :::note
-**視聴キー**は配信用のストリームキー（シークレット）とは別物です。視聴 URL を共有しても配信を乗っ取られることはありません。視聴キーを再生成すると、それまでの視聴 URL は無効になります。
+視聴者には視聴 URL だけを渡します。配信用のシークレットを再生成しても視聴キーは変わりません。
 :::
 
 ## HLS
 
-ブラウザや各種プレイヤーで幅広く再生できる方式です。遅延は仕様上やや大きめ（数秒程度）です。
+- HTTPS (443) · TS: `https://HOST/ORG/VIEW/index.m3u8`
+- fMP4: `https://HOST/ORG/VIEW/index.fmp4.m3u8`
+- Free: `https://free.nyst.live/NAME/index.m3u8`
 
-- **URL（TS / 標準）**: `https://<サーバーアドレス>/<組織スラッグ>/<視聴キー>/index.m3u8`
-  - Safari / VLC などはそのまま再生できます。その他のブラウザで再生する場合は **hls.js** の利用を推奨します。
-- **URL（fMP4）**: `https://<サーバーアドレス>/<組織スラッグ>/<視聴キー>/index.fmp4.m3u8`
-  - fMP4 はブラウザの標準機能（MSE）で再生できます。
+Safari や VLC で開くか、hls.js 対応プレイヤーを使います。複数画質の自動切替には `master.m3u8` または `master.fmp4.m3u8` を使います。
 
-## RTSP（最低遅延・VRChat 推奨）
+### 画質を固定する
 
-最も低遅延（約 1 秒）で視聴できます。VRChat や AV Pro 系の動画プレイヤーに推奨です。
+固定 URL はダッシュボードに表示されません。720p の例では、末尾のファイル名を次のように置き換えます。
 
-- **URL**: `rtsp://<サーバーアドレス>/<組織スラッグ>/<視聴キー>`
-- **TCP（RTSPT）**: ネットワーク環境により、TCP インターリーブ（RTSPT）での視聴も利用できます。
-- **音声**: **AAC** と **PCM（s16be）** に対応しています。AV Pro / Windows Media Foundation など RTSP の AAC を再生できない環境では、PCM（s16be）で視聴できます。
-- プレイヤーごとの低遅延設定は [ビデオプレイヤーの設定/確認](/services/streaming-service/nyan-streaming/video-player-settings/) をご覧ください。
+- `https://HOST/ORG/VIEW/720p.m3u8`
+- `https://HOST/ORG/VIEW/720p.fmp4.m3u8`
 
-## RTMP
+指定した高さの映像が必要です。単一画質なら元の高さだけが使えます。画質がない場合や中継先で 404 が返った場合は通常の URL に戻します。
 
-RTMP 再生に対応するプレイヤーで視聴できます（約 1〜2 秒）。
+## RTSP / RTSPT (554)
 
-- **URL**: `rtmp://<サーバーアドレス>/<組織スラッグ>/<視聴キー>`
+- `rtsp://HOST/ORG/VIEW`
+- TCP: `rtspt://HOST/ORG/VIEW`
+- Free · PC: `rtspt://free.nyst.live/NAME`
+- Free · Quest: `rtsp://free.nyst.live/NAME`
 
-## WebRTC（WHEP）
+[VRChat · AVPro](/services/streaming-service/nyan-streaming/video-player-settings/) · [Video Player Allowed Domains](/services/streaming-service/nyan-streaming/vrchat-world-domains/)
 
-ブラウザで最も低遅延（約 1 秒）に視聴できる方式です。ダッシュボードに表示される WHEP の URL（HTTPS・標準ポート 8443）からご利用ください。音声は **Opus** に対応します。
+## RTMP (1935/TCP)
 
-## 番組送出（チャンネル）の視聴
+`rtmp://HOST/ORG/VIEW`
 
-組織が「番組送出（チャンネル）」を使っている場合、**視聴キーを含まない組織の URL** で視聴すると、配信側がキーを切り替えても接続を維持したまま中身だけが差し替わります（ライブスイッチャー）。
+## SRT (9000/UDP)
 
-- **URL（HLS の例）**: `https://<サーバーアドレス>/<組織スラッグ>/index.m3u8`
+`srt://HOST:9000?mode=caller&transtype=live&streamid=read:ORG/VIEW`
+
+SRT 対応プレイヤーに視聴用の URL を貼り付けます。`read:` の後は組織スラッグと視聴キーです。
+
+## WebRTC (WHEP) / MoQ（ベータ）
+
+- WHEP: `https://HOST:8443/whep/ORG/VIEW`
+- Free: `https://free.nyst.live:8443/?name=NAME`
+
+キー詳細の **視聴** から WebRTC、HLS、**MoQ（ベータ）** を選べます。MoQ は対応ブラウザとノードで利用できます。再生できないときは WebRTC または HLS に切り替えます。
+
+## ライブ視聴
+
+- Nyan Streaming: `https://dash.nyst.live/watch/ORG/VIEW`
+- Nyan Streaming Japan: `https://dash.jp.nyst.live/watch/ORG/VIEW`
+
+視聴者がブラウザで開けるページです。チャンネルの場合は `/VIEW` を省きます。再生方式は `?protocol=auto`、`?protocol=webrtc`、`?protocol=moq`、`?protocol=hls` で選べます。
+
+MoQ は WebTransport（既定 UDP 443）または WebSocket（HTTPS 443）を使います。
+
+## チャンネル
+
+番組送出を使う場合は視聴キーを省きます。送出元が変わっても URL は同じです。
+
+`https://HOST/ORG/index.m3u8`
 
 ## 関連ページ
 

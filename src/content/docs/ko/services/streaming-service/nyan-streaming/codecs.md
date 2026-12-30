@@ -1,43 +1,35 @@
 ---
 title: "지원 코덱 목록"
 description: "Nyan Streaming(현행 서버)의 송출·시청에서 이용할 수 있는 코덱"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 6
 ---
 
 # 지원 코덱 목록
 
-Nyan Streaming은 자체 개발한 송출 서버에서 동작하며 영상은 **서버 측에서 트랜스코딩(재인코딩)하지 않는** 구조입니다. 지원하는 음성 형식은 AAC와 PCM(s16be)입니다. RTSP로 입력된 PCM(s16be)을 RTSP 이외의 방식으로 시청할 때만 AAC로 변환합니다. **지원 코덱으로 송출해야 하며**, 지원하지 않는 코덱을 사용하면 영상이나 음성이 나오지 않을 수 있습니다.
+영상은 H.264(AVC)로 송출하세요. 서버는 다른 해상도의 영상을 만들기 위해 재인코딩하지 않습니다.
 
-## 기본 코덱
+## 방식별 오디오
 
-| 종류 | 지원 코덱                               |
-| ---- | --------------------------------------- |
-| 영상 | **H.264 (AVC)**                         |
-| 음성 | **AAC (MPEG-4 Audio)**, **PCM(s16be)** |
+| 방식 | 송출 | 시청 |
+| --- | --- | --- |
+| RTMP | AAC / PCM (`pcm_s16le`) | AAC |
+| RTSP | AAC / L16 (`pcm_s16be`) | AAC / L16 |
+| SRT (MPEG-TS) | AAC | AAC |
+| WebRTC | WHIP · Opus | WHEP · Opus |
+| HLS | — | AAC |
+| MoQ (베타) | — | AAC / Opus |
 
-영상은 **H.264**, 음성은 **AAC**가 표준입니다. 송출(RTMP / RTSP / WebRTC)·시청(HLS / RTSP / RTMP / WebRTC) 어느 경로에서든 이 조합이라면 확실하게 동작합니다.
+PCM 입력은 RTSP에서 `pcm_s16be`(L16), RTMP에서 `pcm_s16le`를 사용합니다. PCM으로 들으려면 RTSP를 사용하세요. HLS·RTMP·SRT 재생은 AAC, WebRTC(WHEP)는 Opus를 사용합니다.
 
-:::caution
-**AV1 / VP9 / VP8 / H.265 (HEVC)** 등의 영상 코덱은 지원하지 않습니다. OBS 등의 인코더 설정에서는 반드시 **H.264**를 선택해 주세요.
-:::
+효과가 없으면 WHEP에서 WHIP의 원본 Opus를 재생하며 다른 플레이어용 AAC도 만듭니다. AAC 입력은 WHEP용 Opus로 변환합니다.
 
-## 추가로 지원하는 음성 코덱
+## 업믹스
 
-기본 코덱에 더해 다음 음성 형식도 지원합니다.
-
-- **PCM(s16be / 무압축·최고 음질)** — PCM(s16be) 송출은 **RTSP 푸시에서만** 이용할 수 있습니다. RTSP에서는 PCM(s16be)으로 시청할 수 있지만, HLS / RTMP / WebRTC 등 **RTSP 이외의 방식으로 시청하면 음성은 AAC로 제공됩니다**.
-- **Opus** — **WebRTC(WHIP 송출 / WHEP 시청)** 에서 이용할 수 있습니다.
-- **PCM(s16be) RTSP 시청** — AV Pro / Windows Media Foundation 등 RTSP의 AAC를 제대로 재생하지 못하는 환경에서는 RTSP 음성을 PCM(s16be)으로 받을 수 있습니다.
+스테레오 입력을 업믹스하면 AAC는 5.1(6채널), PCM은 8채널로 출력됩니다. WebRTC는 스테레오입니다. 다채널 지원 플레이어로 확인하세요.
 
 ## VRChat에서의 시청에 대해
 
-:::caution
-VRChat에서는 다음 코덱만 재생을 지원합니다.
-
-- 영상: **H.264**
-- 음성: **AAC(MPEG-4 Audio)**, **PCM(s16be, RTSP 시청 시에만)**
-  :::
-
-VRChat에는 가장 저지연인 **RTSP** 시청을 권장합니다. 플레이어별 설정은 [비디오 플레이어 설정/확인](/ko/services/streaming-service/nyan-streaming/video-player-settings/)을 참조해 주세요.
+RTSP / RTSPT · H.264 + AAC / L16
+PC에서는 RTSPT, Quest에서는 RTSP를 권장합니다. [비디오 플레이어 설정/확인](/ko/services/streaming-service/nyan-streaming/video-player-settings/)을 참고하세요.

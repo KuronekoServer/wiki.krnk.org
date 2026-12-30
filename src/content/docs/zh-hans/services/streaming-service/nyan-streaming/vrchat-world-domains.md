@@ -1,7 +1,7 @@
 ---
 title: "VRChat 世界域名设置"
 description: "在 Public、Group Public 中播放 Nyan Streaming 所需的 Video Player Allowed Domains 和 Allow Untrusted URLs 设置"
-lastUpdated: 2026-09-01T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 13
 ---
@@ -32,6 +32,8 @@ Nyan Streaming 观看 URL 中的主机名未列入 VRChat 标准允许列表时�
 
 在 Public / Group Public 中，请将所用服务的观看 URL 主机名登记到 `Video Player Allowed Domains`。
 
+以下为连接地址示例。实际地址可能因服务或节点而异，请以观看 URL 中的主机名为准。
+
 | 服务 | 主机 | 说明 |
 | --- | --- | --- |
 | Nyan Streaming 免费服务器 | `free.nyst.live` | 免费服务器的使用方法请参阅官网工具。 |
@@ -39,7 +41,7 @@ Nyan Streaming 观看 URL 中的主机名未列入 VRChat 标准允许列表时�
 | Nyan Streaming Enterprise 节点 | 定制 | 采用定制配置，请在合同说明或控制台中确认主机名和使用条件。 |
 | Nyan Streaming Japan | `stream.jp.nyst.live` | 日本服务。有关可用音乐和报告要求，请查看官网和音乐使用报告。 |
 
-VRChat 中应登记观看 URL 的主机名。定制节点请以显示的 URL 为准。
+仅登记实际观看 URL 的主机名。Free 的 PC 地址 `rtspt://free.nyst.live/NAME` 和 Quest 地址 `rtsp://free.nyst.live/NAME` 都登记 `free.nyst.live`。
 
 ## 设置判断流程
 

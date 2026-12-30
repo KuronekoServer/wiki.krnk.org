@@ -1,7 +1,7 @@
 ---
 title: "Getting Started"
 description: "Choose a node and stream key, publish from OBS, and verify playback in a browser or VRChat"
-lastUpdated: 2026-08-22T00:00:00.000Z
+lastUpdated: 2026-12-31T00:00:00.000Z
 sidebar:
   order: 2
 ---
@@ -10,11 +10,9 @@ sidebar:
 **Nyan Streaming Japan does not support stream recording or file uploads.** References to recordings and media on this page describe features available on supported Nyan Streaming plans.
 :::
 
-
 :::note
 The Nyan Streaming free server, `free.nyst.live`, can be used without registering for a dashboard. Use [dash.nyst.live](https://dash.nyst.live/) for Nyan Streaming and [dash.jp.nyst.live](https://dash.jp.nyst.live/) for Nyan Streaming Japan. Check the publishing and playback URLs for your service and agreement.
 :::
-
 
 # Getting Started
 
@@ -22,18 +20,20 @@ This guide walks through creating a stream key in the Nyan Streaming dashboard, 
 
 ## Before You Begin
 
-- An account that can sign in to the [Nyan Streaming dashboard](https://dash.nyst.live/)
+- [dash.nyst.live](https://dash.nyst.live/) / [dash.jp.nyst.live](https://dash.jp.nyst.live/)
 - OBS Studio or another application that can publish H.264 / AAC over RTMP
 - An organization (team) that will own the stream
+
+When **Terms of Service** appears at first sign-in, read the terms and privacy policy, check the box and select **Agree and continue**. Declining signs you out. You may need to agree again after an update.
 
 After signing in, select the organization you want to use from the team switcher in the upper-left corner. Plan limits, stream keys, viewing URLs, and recordings are managed per organization.
 
 ## 1. Create a Stream Key
 
-1. Open **Stream Keys** in the left navigation.
-2. Select **New Stream Key**.
-3. Choose a clear name and plan. You can also select a node and region and optionally set a view key and notes.
-4. Open the new key and select the **Overview** tab.
+1. As an Owner or a Sub-owner, select **Stream Keys → New key**.
+2. Enter a recognizable name in **Description**. The plan applies to the organization.
+3. Optionally set a viewing key, node or region in **Connection settings (optional)**, then select **Create**.
+4. Open the key and select **Go Live → OBS**.
 
 :::note
 The **publish secret** and the **view key** contained in playback URLs are different values. Share only a viewing URL with viewers.
@@ -43,15 +43,7 @@ The **publish secret** and the **view key** contained in playback URLs are diffe
 
 ### Choose a node
 
-:::note
-You can skip this step when using the Free plan.
-:::
-
-Select a node that matches your stream when creating the stream key.
-
-
-
-After choosing a node, copy these two values from the Overview tab for the server you want to use.
+In **Stream Setup**, copy **Server URL** and the stream key separately for OBS. The viewer URL defaults to RTSPT, with HLS or WebRTC as fallbacks.
 
 | OBS field  | Value from the dashboard    |
 | ---------- | --------------------------- |
@@ -77,7 +69,7 @@ Open **Settings → Stream** in OBS Studio and use these settings.
 | Video bitrate     | Start around 1,000–1,500 kbps and keep the organization total within the plan limit |
 | Keyframe interval | 1 second recommended                                                                |
 
-The server does not re-encode video. A stream using unsupported video or audio codecs may connect but fail to play correctly. The supported audio formats are AAC and PCM (s16be). **PCM (s16be) ingest is available only over RTSP; non-RTSP playback of a PCM stream delivers the audio as AAC.** Ready-made configurations are available in the [Low-Latency OBS Profile](/en/services/streaming-service/nyan-streaming/obs-profile/).
+For WebRTC playback, set B-frames to 0.
 
 :::caution
 The input bitrate limit applies to the **combined total of every simultaneous stream in the organization**, not separately to each stream.
@@ -86,19 +78,19 @@ The input bitrate limit applies to the **combined total of every simultaneous st
 ## 4. Start and Verify the Stream
 
 1. Select **Start Streaming** in OBS Studio.
-2. Confirm that the key becomes active and shows an input bitrate in the dashboard.
-3. Use **Browser Playback** or **HLS Playback** in the key details to check video and audio.
-4. For VRChat, copy an RTSP / RTSPT URL from the Overview tab into an AVPro-compatible player.
+2. Check that the dashboard shows an incoming bitrate for this key.
+3. Check audio and video in **Watch → WebRTC / HLS / MoQ (Beta)**.
+4. For VRChat, use the RTSPT (PC) or RTSP (Quest) playback URL in **Other regions and protocols**.
 
 Choose RTSP or WebRTC (WHEP) when low latency matters, or HLS when browser compatibility matters most. See [Video Player Settings and Verification](/en/services/streaming-service/nyan-streaming/video-player-settings/) for VRChat player-specific guidance.
 
 ## 5. End the Stream
 
-Select **Stop Streaming** in OBS Studio and confirm that the key becomes inactive in the dashboard. If recording was enabled, the completed recording becomes available under **Archives** after processing.
+Stop streaming in OBS and verify that input has stopped. If recording was enabled, open **Recordings** after processing.
 
 ## Stream Directly from a Browser
 
-The **Browser Publishing** tab in the stream-key details can send a camera, microphone, or shared screen directly over WebRTC (WHIP). Use an HTTPS-capable browser such as Edge, Chrome, or Firefox, allow access to the required device, and then start publishing.
+In **Go Live → Browser Live**, allow microphone and camera or screen sharing to stream via WHIP.
 
 ## If Something Goes Wrong
 

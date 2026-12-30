@@ -1,0 +1,132 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import config from 'virtual:starlight/user-config';
+
+const { locale, lang } = Astro.locals.starlightRoute;
+const path = Astro.url.pathname.startsWith('/404') ? '/'
+  : locale ? Astro.url.pathname.slice(locale.length + 1) : Astro.url.pathname;
+const languages = Object.entries(config.locales ?? {}).map(([code, item]) => ({
+  label: item.label,
+  lang: item.lang,
+  href: code === 'root' ? path : '/' + code + path,
+}));
+const current = languages.find((item) => item.lang === lang);
+---
+
+<details class="language-picker">
+  <summary class="glass" aria-label={Astro.locals.t('languageSelect.accessibleLabel') + ' · ' + current?.label}>
+    {current?.label}
+    <Icon name="down-caret" size="1.15rem" />
+  </summary>
+  <nav class="language-popup anchor-navigation" aria-label={Astro.locals.t('languageSelect.accessibleLabel')}>
+    {languages.map((language) => (
+      <a lang={language.lang} hreflang={language.lang} href={language.href} data-astro-reload
+        aria-current={language.lang === lang ? 'true' : undefined}>
+        {language.label}
+        {language.lang === lang && <Icon name="approve-check" size="1rem" />}
+      </a>
+    ))}
+  </nav>
+</details>
+
+<script>
+  import { onPageLoad } from '../scripts/page-lifecycle';
+  onPageLoad((signal) => {
+    const picker = document.querySelector<HTMLDetailsElement>('.language-picker');
+    if (!picker) return;
+    const trigger = picker.querySelector('summary')!;
+    const links = [...picker.querySelectorAll('a')];
+    const closeOutside = (event: Event) => {
+      if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
+    };
+    document.addEventListener('pointerdown', closeOutside, { signal });
+    document.addEventListener('focusin', closeOutside, { signal });
+    picker.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && picker.open) {
+        picker.open = false;
+        trigger.focus();
+        return;
+      }
+      const index = links.findIndex((link) => link === document.activeElement);
+      const last = links.length - 1;
+      const next = ({
+        ArrowDown: index === last ? 0 : index + 1,
+        ArrowUp: index <= 0 ? last : index - 1,
+        Home: 0,
+        End: last,
+      } as Record<string, number>)[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      picker.open = true;
+      links[next]?.focus();
+    }, { signal });
+  });
+</script>
+
+<style>
+  .language-picker { position: relative; }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    gap: 18px;
+    min-height: 58px;
+    padding-inline: 26px 20px;
+    font-size: 0.825rem;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { transition: transform 300ms; }
+  [open] summary :global(svg) { transform: rotate(180deg); }
+  .language-popup {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: calc(100% + 12px);
+    padding: 8px;
+    min-width: 180px;
+    max-height: calc(100dvh - var(--sl-nav-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--docs-border);
+    border-radius: 32px;
+    background: var(--popup);
+    backdrop-filter: blur(24px);
+    box-shadow: var(--glass-shadow);
+    transform-origin: top right;
+  }
+  .language-popup a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-1);
+    border-radius: 24px;
+    text-decoration: none;
+    line-height: 1.6;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Open immediately so the first arrow key can focus the links. */
+    details:not([open])::details-content {
+      transition: content-visibility 200ms allow-discrete;
+    }
+    .language-popup {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      transition: opacity 200ms, transform 200ms;
+    }
+    [open] .language-popup {
+      opacity: 1;
+      transform: none;
+      transition: opacity 300ms, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      @starting-style { opacity: 0; transform: translateY(-12px) scale(0.96); }
+    }
+  }
+  @media (max-width: 49.99rem) {
+    summary { min-height: 54px; gap: 10px; padding-inline: 18px 14px; font-size: 0.8rem; }
+  }
+  @media (max-width: 22rem) {
+    summary { padding-inline: 12px; gap: 4px; }
+  }
+</style>

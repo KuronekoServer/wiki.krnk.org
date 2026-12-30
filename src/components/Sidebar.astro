@@ -1,13 +1,43 @@
 ---
 import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { Icon } from '@astrojs/starlight/components';
+
+const close: Record<string, string> = {
+  ja: '閉じる', en: 'Close', ko: '닫기', 'zh-CN': '关闭', 'zh-TW': '關閉',
+};
 ---
 
 <div class="sidebar-navigation">
+  <div class="drawer-title sl-flex md:sl-hidden">
+    <span>{Astro.locals.t('menuButton.accessibleLabel')}</span>
+    <button popovertarget="starlight__sidebar" popovertargetaction="hide"
+      aria-label={close[Astro.locals.starlightRoute.lang] ?? close.en}>
+      <Icon name="close" size="1.25rem" />
+    </button>
+  </div>
   <Default />
 </div>
 
 <style>
   .sidebar-navigation {
     padding-block: 1rem 2rem;
+  }
+  .drawer-title {
+    align-items: center;
+    justify-content: space-between;
+    padding-block-end: 1.25rem;
+    border-bottom: 1px solid var(--docs-border);
+    font-size: 0.85rem;
+  }
+  .drawer-title button {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--docs-border);
+    background: var(--docs-surface-hover);
+    color: var(--sl-color-white);
+    cursor: pointer;
   }
 </style>

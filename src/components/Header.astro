@@ -1,26 +1,32 @@
 ---
 import SiteTitle from 'virtual:starlight/components/SiteTitle';
-import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
 import SearchBox from './SearchBox.astro';
-import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import LanguagePicker from './LanguagePicker.astro';
+import { Icon } from '@astrojs/starlight/components';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 
-const { entry, sidebar } = Astro.locals.starlightRoute;
+const { entry, sidebar, siteTitleHref, lang } = Astro.locals.starlightRoute;
 const links = sidebar.flatMap((item) => item.type === 'link' ? [item] :
   item.entries.filter((child) => child.type === 'link'));
+const home = { ja: 'ホーム', en: 'Home', ko: '홈', 'zh-CN': '首页', 'zh-TW': '首頁' };
 ---
 
 <div class="docs-header">
   <SiteTitle />
   {entry.data.hero ? (
-    <nav class="home-nav sl-hidden md:sl-flex" aria-label={Astro.locals.t('sidebarNav.accessibleLabel')}>
+    <nav class="home-nav glass anchor-navigation sl-hidden md:sl-flex" aria-label={Astro.locals.t('sidebarNav.accessibleLabel')}>
+      <a href={siteTitleHref} aria-current="page">{home[lang as keyof typeof home] ?? home.ja}</a>
       {links.map(({ label, href }) => <a href={href}>{label}</a>)}
+      <a class="community" href="https://discord.krnk.org">
+        <Icon name="discord" size="1rem" /> Discord
+      </a>
     </nav>
   ) : <SearchBox />}
-  <div class="docs-controls sl-hidden md:sl-flex">
-    <div class="social sl-hidden lg:sl-flex"><SocialIcons /></div>
-    <ThemeSelect />
-    <LanguageSelect />
+  <div class="docs-controls">
+    {!entry.data.hero && <div class="social glass anchor-navigation sl-hidden lg:sl-flex"><SocialIcons /></div>}
+    <div class="theme-control glass sl-hidden md:sl-flex"><ThemeSelect /></div>
+    <LanguagePicker />
   </div>
 </div>
 
@@ -35,78 +41,78 @@ const links = sidebar.flatMap((item) => item.type === 'link' ? [item] :
 </script>
 
 <style>
-  .docs-header {
+  .docs-header, .docs-controls, .home-nav a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    height: 100%;
   }
-  .docs-controls, .social {
-    align-items: center;
-    gap: 1.25rem;
+  .docs-header {
+    gap: 0.5rem;
+    height: 100%;
+    container: header / inline-size;
+  }
+  .docs-controls {
+    margin-inline-start: auto;
+    gap: 0.5rem;
   }
   .home-nav {
-    justify-self: center;
-    align-items: center;
-    padding: 0.45rem;
-    border: 1px solid var(--docs-border);
-    border-radius: 999px;
-    background: var(--glass);
-    backdrop-filter: blur(22px) saturate(1.4);
-    box-shadow: var(--glass-shadow);
+    margin-inline-start: auto;
+    gap: clamp(4px, 0.6vw, 8px);
+    padding: 8px;
     white-space: nowrap;
   }
   .home-nav a {
+    gap: 0.5rem;
     color: var(--sl-color-gray-1);
     text-decoration: none;
-    font-size: 0.825rem;
-    padding: 0.55rem 1rem;
+    font-size: 0.74rem;
+    font-weight: 300;
+    letter-spacing: 0.07em;
+    padding: 9px 14px;
     border-radius: 999px;
-    transition: background-color 150ms;
   }
-  .home-nav a:is(:hover, :focus-visible) { background: var(--docs-surface-hover); }
-  @media (min-width: 50rem) {
-    .docs-header:has(.home-nav) {
-      container: header / inline-size;
-      grid-template-columns: 1fr auto 1fr;
-    }
+  .theme-control {
+    width: 58px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
   }
-  @container header (max-width: 64rem) {
-    .social { display: none; }
+  .social { padding: 8px; gap: 4px; }
+  .social :global(a) {
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin: 0;
   }
-  @container header (max-width: 57rem) {
-    .home-nav { justify-self: start; }
-    .home-nav a { padding-inline: 0.65rem; }
-    .docs-header :global(.site-title span) {
-      position: absolute;
-      clip-path: inset(50%);
-      width: 1px;
-    }
-    .docs-header :global(.site-title) { padding: 0.625rem; }
+  .theme-control :global(select) {
+    margin: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    color: transparent;
+    border-radius: 50%;
   }
-  @container header (max-width: 46rem) {
-    .docs-controls {
-      gap: 1rem;
-      padding-inline: 1rem;
-    }
-    .docs-controls :global(select) {
-      width: 2.5rem;
-      padding-inline: 1.25rem;
-      color: transparent;
-    }
-    .docs-controls :global(.caret) { display: none; }
+  .theme-control :global(.caret) { display: none; }
+  .theme-control :global(.label-icon) {
+    inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.1rem;
   }
   @media (min-width: 50rem) {
     .docs-header {
-      display: grid;
-      grid-template-columns: 1fr minmax(10rem, 30%) 1fr;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .docs-controls {
-      justify-self: end;
-    }
+    .docs-header :global(.docs-search) { width: min(32rem, 40%); }
+    .docs-controls { margin: 0; gap: 12px; }
   }
-  @media (min-width: 50rem) and (max-width: 60rem) {
-    .docs-header:has(.home-nav) { display: flex; }
+  @container header (max-width: 68rem) {
+    .home-nav .community { display: none; }
+    .home-nav a { padding-inline: 0.65rem; }
+  }
+  @container header (max-width: 44rem) {
+    .home-nav a:first-child { display: none; }
+    .home-nav a { padding-inline: 0.4rem; }
   }
 </style>

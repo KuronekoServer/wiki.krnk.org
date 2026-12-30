@@ -1,6 +1,7 @@
 ---
 // Starlight 既定のフッター(前/次ナビ・最終更新・編集リンク)はそのまま残し、
 // その下にサイト共通フッターを追加するオーバーライド。
+import logo from '../assets/logo.webp';
 import Default from '@astrojs/starlight/components/Footer.astro';
 import MotionEffects from './MotionEffects.astro';
 
@@ -17,32 +18,39 @@ const t = STRINGS[lang] ?? STRINGS.ja;
 const localePaths: Record<string, string> = { en: '/en', ko: '/ko', 'zh-CN': '/zh-hans', 'zh-TW': '/zh-hant' };
 const localePath = localePaths[lang] ?? '';
 
-const links = [
-  { href: `https://krnk.org${localePath}/`, label: t.site },
-  { href: `https://krnk.org${localePath}/terms/`, label: t.tos },
-  { href: `https://krnk.org${localePath}/privacy/`, label: t.privacy },
-  { href: 'https://discord.krnk.org', label: `${t.support} (Discord)` },
-  { href: 'https://x.com/kuroneko_server', label: 'X' },
-  { href: 'https://github.com/KuronekoServer', label: 'GitHub' },
+const columns = [
+  { title: 'KuronekoServer', links: [
+    { href: `https://krnk.org${localePath}/`, label: t.site },
+    { href: `https://krnk.org${localePath}/terms/`, label: t.tos },
+    { href: `https://krnk.org${localePath}/privacy/`, label: t.privacy },
+  ] },
+  { title: t.support, links: [
+    { href: 'https://discord.krnk.org', label: 'Discord' },
+    { href: 'https://github.com/KuronekoServer', label: 'GitHub' },
+    { href: 'https://x.com/kuroneko_server', label: 'X' },
+  ] },
 ];
-
-const year = new Date().getFullYear();
 ---
 
 <Default><slot /></Default>
 
-<footer class="site-footer">
-  <img src="/wiki/footer-cat-sitting.svg" alt="" width="28" height="36" loading="lazy" />
-  <nav class="site-footer__links" aria-label="KuronekoServer">
-    {
-      links.map((l) => (
-        <a href={l.href} target="_blank" rel="noopener noreferrer">
-          {l.label}
-        </a>
-      ))
-    }
-  </nav>
-  <p class="site-footer__copyright">© 2018–{year} KuronekoServer</p>
+<footer class="site-footer" data-pagefind-ignore>
+  <img class="cat" src="/wiki/footer-cat-sitting.svg" alt="" width="28" height="36" loading="lazy" />
+  <div>
+    <a class="logo" href={Astro.locals.starlightRoute.siteTitleHref} translate="no">
+      <img src={logo.src} alt="" width="38" height="38" loading="lazy" />
+      KuronekoServer Wiki
+    </a>
+    <p>© 2018–{new Date().getFullYear()} KuronekoServer</p>
+  </div>
+  {columns.map(({ title, links }) => (
+    <nav class="site-footer__links" aria-label={title}>
+      <p>{title}</p>
+      {links.map(({ href, label }) => (
+        <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+      ))}
+    </nav>
+  ))}
 </footer>
 
 <MotionEffects />
@@ -50,37 +58,51 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     position: relative;
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--sl-color-hairline);
-    font-size: var(--sl-text-xs);
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 2rem;
+    margin-top: clamp(4rem, 8vw, 9rem);
+    padding-block: clamp(2rem, 4vw, 4rem) 2rem;
+    border-top: 1px solid var(--docs-border);
+    font-size: 0.75rem;
     color: var(--sl-color-gray-3);
   }
-  .site-footer img {
+  .cat {
     position: absolute;
     bottom: 100%;
     left: 1rem;
     transform: scaleX(-1);
-    filter: brightness(0) invert(0.8);
   }
-  :global([data-theme="light"]) .site-footer img {
-    filter: brightness(0.2);
-  }
-  .site-footer__links {
+  img { filter: brightness(0) invert(0.85); object-fit: contain; }
+  :global([data-theme="light"]) img { filter: brightness(0.2); }
+  a { text-decoration: none; }
+  .logo {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    color: var(--sl-color-white);
+  }
+  .site-footer__links p {
+    color: var(--sl-color-accent);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--docs-border);
+    padding-bottom: 0.5rem;
     margin-bottom: 0.75rem;
   }
   .site-footer__links a {
-    color: var(--sl-color-gray-2);
-    text-decoration: none;
+    display: block;
+    padding-block: 10px;
+    color: inherit;
+    font-size: 0.8rem;
+    transition: color 250ms ease-out;
   }
-  .site-footer__links a:hover {
-    color: var(--sl-color-text-accent);
-    text-decoration: underline;
-  }
-  .site-footer__copyright {
-    margin: 0;
+  .site-footer__links a:is(:hover, :focus-visible) { color: var(--sl-color-white); }
+  @media (max-width: 64rem) {
+    .site-footer { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
+    .site-footer > div { grid-column: 1 / -1; }
+    .logo { margin-bottom: 0.75rem; }
   }
 </style>

@@ -1,5 +1,8 @@
 <script>
   import { animate } from 'framer-motion/dom/mini';
+  import '../scripts/hero-intro';
+  import '../scripts/footer-links';
+  import '../scripts/site-motion';
 
   let cleanups: Array<() => void> = [];
   let isInitialPage = true;
@@ -35,36 +38,8 @@
     isInitialPage = false;
 
     const hero = page.querySelector<HTMLElement>('.wiki-hero');
-    const video = hero?.querySelector('video');
-    if (hero && video) {
-      const showVideo = () => video.toggleAttribute('data-playing', true);
-      const showStill = () => video.removeAttribute('data-playing');
-      video.addEventListener('playing', showVideo);
-      video.addEventListener('ended', showStill);
-      video.addEventListener('error', showStill);
-      // The final video frame matches the higher-resolution still underneath.
-      const play = () => {
-        if (!video.ended && !reducedMotion.matches) void video.play().catch(showStill);
-      };
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(([entry]) => {
-          if (entry.isIntersecting) play();
-          else video.pause();
-        });
-        observer.observe(hero);
-        cleanups.push(() => observer.disconnect());
-      } else {
-        play();
-      }
-      cleanups.push(() => {
-        video.pause();
-        showStill();
-        video.removeEventListener('playing', showVideo);
-        video.removeEventListener('ended', showStill);
-        video.removeEventListener('error', showStill);
-      });
-
-      hero.querySelectorAll<HTMLElement>('h1, .home-search').forEach((element, index) => {
+    if (hero) {
+      hero.querySelectorAll<HTMLElement>('.brand, h1, .home-search').forEach((element, index) => {
         playAnimation(element, {
           opacity: [0, 1],
           filter: ['blur(4px)', 'blur(0px)'],

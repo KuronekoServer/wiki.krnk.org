@@ -96,7 +96,6 @@ const sections = await Promise.all(groups.map(async ({ icon, path, guides }) => 
     text-underline-offset: 0.3em;
   }
   li a:is(:hover, :focus-visible) {
-    text-decoration: underline;
     color: var(--sl-color-white);
   }
   section:focus-within { border-color: var(--docs-border-strong); }

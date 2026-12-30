@@ -1,16 +1,39 @@
 // @ts-check
-// Bunny Edge Rules: https://bunny.net/docs/cdn/edge-rules/dynamic-variables
+// https://bunny.net/docs/cdn/edge-rules/dynamic-variables
 const host = 'wiki.krnk.org';
-const paths = [`*://${host}/ja`, `*://${host}/ja/*`];
-const rule = {
-  Description: 'wiki.krnk.org: redirect Japanese /ja prefix to root',
+const prefix = `*://${host}/ja`;
+const root = `https://${host}/`;
+const tail = root + '%{Path.1-}';
+const url = (/** @type {string[]} */ patterns) =>
+  ({ Type: 0, PatternMatchingType: 0, PatternMatches: patterns });
+const query = (/** @type {boolean} */ present) =>
+  ({ Type: 6, PatternMatchingType: present ? 0 : 2, PatternMatches: ['pattern:.+'] });
+
+// Bunny uses the first matching redirect. Path.1- drops empty trailing segments
+// without a query and has no second segment at all for /ja?key=value.
+const rules = [
+  {
+    Description: 'wiki.krnk.org: keep query on /ja',
+    ActionParameter1: root + '?{{query_string}}',
+    Triggers: [url([prefix]), query(true)],
+  },
+  {
+    Description: 'wiki.krnk.org: keep trailing slash on /ja directories',
+    ActionParameter1: tail + '/',
+    Triggers: [url([prefix + '/*/']), query(false)],
+  },
+  {
+    Description: 'wiki.krnk.org: redirect Japanese /ja prefix to root',
+    ActionParameter1: tail,
+    Triggers: [url([prefix, prefix + '/*'])],
+  },
+].map((rule) => ({
+  ...rule,
   Enabled: true,
   ActionType: 1, // Redirect
-  ActionParameter1: `https://${host}/%{Path.1-}`,
   ActionParameter2: '301',
-  TriggerMatchingType: 0, // Match any
-  Triggers: [{ Type: 0, PatternMatchingType: 0, PatternMatches: paths }], // URL
-};
+  TriggerMatchingType: 1, // Match all triggers
+}));
 
 /** @param {string} zoneId @param {string} key */
 export async function ensureJaRedirect(zoneId, key, request = fetch) {
@@ -24,31 +47,40 @@ export async function ensureJaRedirect(zoneId, key, request = fetch) {
     throw new Error(`Pull Zone does not serve ${host}`);
   }
   if (!Array.isArray(zone.EdgeRules)) throw new Error('Missing Edge Rules');
-  const matches = zone.EdgeRules.filter((r) => r.Description === rule.Description);
-  if (matches.length > 1) throw new Error('Duplicate /ja Edge Rules');
-  const current = matches[0];
-  if (current) {
-    const [trigger] = current.Triggers ?? [];
-    if (current.ActionType !== rule.ActionType || current.ExtraActions?.length ||
-        current.Triggers?.length !== 1 || trigger.Type !== 0 || trigger.PatternMatchingType !== 0 ||
-        trigger.PatternMatches?.length !== paths.length ||
-        !paths.every((path) => trigger.PatternMatches.includes(path))) {
-      throw new Error('Unexpected /ja Edge Rule configuration. Leaving it unchanged.');
+  let highest = Math.max(0, ...zone.EdgeRules.map((r) => r.OrderIndex || 0));
+  let previous = 0;
+  const changes = [];
+  for (const rule of rules) {
+    const matches = zone.EdgeRules.filter((r) => r.Description === rule.Description);
+    if (matches.length > 1) throw new Error('Duplicate /ja Edge Rules');
+    const current = matches[0];
+    if (current) {
+      const sameTriggers = current.Triggers?.length === rule.Triggers.length &&
+        rule.Triggers.every((trigger) => current.Triggers.some((t) =>
+          t.Type === trigger.Type && t.PatternMatchingType === trigger.PatternMatchingType &&
+          t.PatternMatches?.length === trigger.PatternMatches.length &&
+          trigger.PatternMatches.every((path) => t.PatternMatches.includes(path))));
+      if (current.ActionType !== rule.ActionType || current.ExtraActions?.length || !sameTriggers) {
+        throw new Error('Unexpected /ja Edge Rule configuration. Leaving it unchanged.');
+      }
+      if (!current.Guid || current.ReadOnly) throw new Error('Cannot update /ja Edge Rule');
     }
-    if (current.Enabled && current.ActionParameter1 === rule.ActionParameter1 &&
-        current.ActionParameter2 === rule.ActionParameter2) return;
-    if (!current.Guid || current.ReadOnly) throw new Error('Cannot update /ja Edge Rule');
+    // Preserve existing positions where possible, without renumbering other rules.
+    previous = current?.OrderIndex > previous ? current.OrderIndex : ++highest;
+    if (current?.Enabled && current.OrderIndex === previous &&
+        current.TriggerMatchingType === rule.TriggerMatchingType &&
+        current.ActionParameter1 === rule.ActionParameter1 &&
+        current.ActionParameter2 === rule.ActionParameter2) continue;
+    changes.push({ ...rule, Guid: current?.Guid, OrderIndex: previous });
   }
-  const result = await request(`${base}/edgerules/addOrUpdate`, {
-    method: 'POST',
-    headers: { ...headers, 'Content-Type': 'application/json' },
-    redirect: 'error',
-    body: JSON.stringify({
-      ...rule,
-      Guid: current?.Guid,
-      OrderIndex: current?.OrderIndex ?? zone.EdgeRules.length,
-    }),
-  });
-  if (!result.ok) throw new Error(`POST /ja Edge Rule -> ${result.status}`);
-  console.log('Configured /ja Edge Rule (301)');
+  for (const change of changes) {
+    const result = await request(`${base}/edgerules/addOrUpdate`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      redirect: 'error',
+      body: JSON.stringify(change),
+    });
+    if (!result.ok) throw new Error(`POST /ja Edge Rule -> ${result.status}`);
+    console.log('Configured /ja Edge Rule (301)', change.Description);
+  }
 }

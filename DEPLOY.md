@@ -82,7 +82,9 @@ Edge Rule を確認し、`/ja` と `/ja/*` を先頭の `/ja` を取り除いた
 301 転送します。例として `/ja/llms-full.txt` は `/llms-full.txt` に転送されます。
 日本語のファイルは従来どおりルートにだけ生成します。
 転送先のパスには [Bunny の動的変数](https://bunny.net/docs/cdn/edge-rules/dynamic-variables)
-`%{Path.1-}` を使います。`--dry-run` では CDN の設定も変更しません。
+`%{Path.1-}` を使います。末尾のスラッシュとクエリを保持するため、
+クエリ付きの `/ja` とクエリのない `/ja/*/` は汎用ルールより先に判定します。
+`--dry-run` では CDN の設定も変更しません。
 
 ### 自動（推奨）
 `master` に push すると [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)

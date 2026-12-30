@@ -7,7 +7,7 @@ const tail = root + '%{Path.1-}';
 const url = (/** @type {string[]} */ patterns) =>
   ({ Type: 0, PatternMatchingType: 0, PatternMatches: patterns });
 const query = (/** @type {boolean} */ present) =>
-  ({ Type: 6, PatternMatchingType: present ? 0 : 2, PatternMatches: ['pattern:.+'] });
+  ({ Type: 6, PatternMatchingType: present ? 0 : 2, PatternMatches: ['*=*', 'pattern:^.+$'] });
 
 // Bunny uses the first matching redirect. Path.1- drops empty trailing segments
 // without a query and has no second segment at all for /ja?key=value.
@@ -55,12 +55,12 @@ export async function ensureJaRedirect(zoneId, key, request = fetch) {
     if (matches.length > 1) throw new Error('Duplicate /ja Edge Rules');
     const current = matches[0];
     if (current) {
-      const sameTriggers = current.Triggers?.length === rule.Triggers.length &&
-        rule.Triggers.every((trigger) => current.Triggers.some((t) =>
-          t.Type === trigger.Type && t.PatternMatchingType === trigger.PatternMatchingType &&
-          t.PatternMatches?.length === trigger.PatternMatches.length &&
-          trigger.PatternMatches.every((path) => t.PatternMatches.includes(path))));
-      if (current.ActionType !== rule.ActionType || current.ExtraActions?.length || !sameTriggers) {
+      // Limit changes to our own rules and the original host/path scope.
+      const scope = current.Triggers?.find((t) => t.Type === 0);
+      const paths = rule.Triggers[0].PatternMatches;
+      if (current.ActionType !== rule.ActionType || current.ExtraActions?.length ||
+          scope?.PatternMatchingType !== 0 || scope.PatternMatches?.length !== paths.length ||
+          !paths.every((path) => scope.PatternMatches.includes(path))) {
         throw new Error('Unexpected /ja Edge Rule configuration. Leaving it unchanged.');
       }
       if (!current.Guid || current.ReadOnly) throw new Error('Cannot update /ja Edge Rule');
@@ -68,6 +68,11 @@ export async function ensureJaRedirect(zoneId, key, request = fetch) {
     // Preserve existing positions where possible, without renumbering other rules.
     previous = current?.OrderIndex > previous ? current.OrderIndex : ++highest;
     if (current?.Enabled && current.OrderIndex === previous &&
+        current.Triggers.length === rule.Triggers.length &&
+        rule.Triggers.every((trigger) => current.Triggers.some((t) =>
+          t.Type === trigger.Type && t.PatternMatchingType === trigger.PatternMatchingType &&
+          t.PatternMatches?.length === trigger.PatternMatches.length &&
+          trigger.PatternMatches.every((path) => t.PatternMatches.includes(path)))) &&
         current.TriggerMatchingType === rule.TriggerMatchingType &&
         current.ActionParameter1 === rule.ActionParameter1 &&
         current.ActionParameter2 === rule.ActionParameter2) continue;

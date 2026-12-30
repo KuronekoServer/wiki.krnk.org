@@ -36,6 +36,8 @@ test('limits redirects to the Japanese prefix on the wiki and is idempotent', as
   assert.ok(directory.OrderIndex < rule.OrderIndex && rootQuery.OrderIndex < rule.OrderIndex);
   assert.equal(directory.Triggers[1].PatternMatchingType, 2);
   assert.equal(rootQuery.Triggers[1].PatternMatchingType, 0);
+  assert.ok(rootQuery.Triggers[1].PatternMatches.includes('*=*'));
+  assert.deepEqual(rootQuery.Triggers[1].PatternMatches, directory.Triggers[1].PatternMatches);
   assert.equal(rule.ActionParameter1, 'https://wiki.krnk.org/%{Path.1-}');
   assert.equal(rule.ActionParameter2, '301');
   assert.deepEqual(rule.Triggers, [{

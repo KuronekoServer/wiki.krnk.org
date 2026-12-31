@@ -1,9 +1,6 @@
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
 import { onPageLoad } from './page-lifecycle';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
 // Keep the two independent highlights and the in-flight transitions used by krnk.org.
 let incoming: HTMLElement | null = null;
@@ -159,31 +156,14 @@ onPageLoad((pageSignal) => {
   return () => controller?.abort();
 });
 
-// Match krnk.org's wheel response. Leave the tree, TOC, search and touch scrolling native.
+// Animate explicit heading jumps only. Wheel and touch input stay native.
 onPageLoad((signal) => {
-  let scroll: Lenis | undefined;
   let frame = 0;
   const interrupt = () => cancelAnimationFrame(frame);
   window.addEventListener('touchstart', interrupt, { passive: true, signal });
   window.addEventListener('wheel', interrupt, { passive: true, signal });
   window.addEventListener('popstate', interrupt, { signal });
-  const update = () => {
-    interrupt();
-    scroll?.destroy();
-    scroll = undefined;
-    if (!fine.matches || reduced.matches) return;
-    scroll = new Lenis({
-      autoRaf: true,
-      lerp: 0.075,
-      syncTouch: false,
-      stopInertiaOnNavigate: true,
-      prevent: (el) => el.matches('.sidebar-pane, .right-sidebar, .dropdown, dialog, .picker-popup'),
-      virtualScroll: () => !document.body.hasAttribute('data-search-modal-open'),
-    });
-  };
-  update();
-  fine.addEventListener('change', update, { signal });
-  reduced.addEventListener('change', update, { signal });
+  reduced.addEventListener('change', interrupt, { signal });
 
   // Match the touch-motion.ts anchor easing without smoothing finger scrolling.
   const navigate = (target: HTMLElement) => {
@@ -195,10 +175,6 @@ onPageLoad((signal) => {
       }
       target.focus({ preventScroll: true });
     };
-    if (scroll) {
-      scroll.scrollTo(target, { duration: 0.9, easing, onComplete });
-      return;
-    }
     interrupt();
     const origin = scrollY;
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
@@ -227,7 +203,7 @@ onPageLoad((signal) => {
     if (link.hash !== location.hash) history.pushState(history.state, '', link.href);
     navigate(target);
   }, { capture: true, signal });
-  return () => { interrupt(); scroll?.destroy(); };
+  return interrupt;
 });
 
 // Only the logo changes when the title leaves the viewport. The image stays still.

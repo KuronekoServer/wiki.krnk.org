@@ -1,7 +1,7 @@
 ---
 title: "History"
 description: "KuronekoServer operation history"
-lastUpdated: 2025-12-12T14:35:21.997Z
+lastUpdated: 2026-12-31
 ---
 
 
@@ -63,8 +63,15 @@ KuronekoServer VRC Streaming Service beta launch | 2025/01/18
 VRC Streaming Service renamed to Nyan Streaming | 2025/08/10
 KuronekoServer ShareText service launch | 2025/12/12
 ----- 2026 ----- |
+Partnership with Luna Project begins | 2026/01/11
 Paid VOICEVOX TTS Bot service launch | 2026/02/17
+KuronekoServer MCS (Minecraft Server) beta launch | 2026/04/03
+Partnership with FnoTes ends | 2026/04/04
+Partnership with ツクヨミ -超かぐや姫！ファン鯖 begins | 2026/04/26
 Artifacter image generation API launch | 2026/06/10
 TTS Bot series surpasses 500,000 total server installations | 2026/06/12
 Nyan Streaming official release | 2026/07/06
-VRC CDN service ends | 2026/11/1
+Redesigned KuronekoServer website launches | 2026/10/07
+VRC CDN service ends | 2026/11/01
+Management dashboard launches for the Twitch Translation Bot | 2026/11/07
+KuronekoServer Wiki publishes documentation for LLMs | 2026/12/30

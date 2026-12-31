@@ -1,7 +1,7 @@
 ---
 title: "运营历史"
 description: "KuronekoServer 服务上线、结束运营及其他历史记录"
-lastUpdated: 2025-12-12T14:35:21.997Z
+lastUpdated: 2026-12-31
 ---
 
 
@@ -63,8 +63,15 @@ KuronekoServer VRC Streaming Service Beta 上线 | 2025/01/18
 VRC Streaming Service 更名为 Nyan Streaming | 2025/08/10
 KuronekoServer ShareText 上线 | 2025/12/12
 ----- 2026 年 ------ |
+与 Luna Project 建立合作伙伴关系 | 2026/01/11
 付费版 VOICEVOX 语音朗读 BOT 上线 | 2026/02/17
+KuronekoServer MCS（Minecraft Server）测试版上线 | 2026/04/03
+结束与 FnoTes 的合作伙伴关系 | 2026/04/04
+与「ツクヨミ -超かぐや姫！ファン鯖」建立合作伙伴关系 | 2026/04/26
 Artifacter 图像生成 API 上线 | 2026/06/10
 语音朗读 BOT 系列累计安装量突破 50 万个服务器 | 2026/06/12
 Nyan Streaming 正式发布 | 2026/07/06
-VRC CDN 服务结束运营 | 2026/11/1
+KuronekoServer 官网改版上线 | 2026/10/07
+VRC CDN 服务结束运营 | 2026/11/01
+Twitch 翻译 BOT 管理面板上线 | 2026/11/07
+KuronekoServer Wiki 发布面向大语言模型（LLM）的文档 | 2026/12/30
